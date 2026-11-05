@@ -1,0 +1,4 @@
+file,reason
+20Jobs_Instance8_Loose.xlsx,"20Jobs_Instance8_Loose.xlsx: empty cell(s) (sheet row, column): [(21, 'Due_dates')]"
+20Jobs_Instance8_Moderate.xlsx,"20Jobs_Instance8_Moderate.xlsx: empty cell(s) (sheet row, column): [(21, 'Due_dates')]"
+20Jobs_Instance8_Tight.xlsx,"20Jobs_Instance8_Tight.xlsx: empty cell(s) (sheet row, column): [(21, 'Due_dates')]"

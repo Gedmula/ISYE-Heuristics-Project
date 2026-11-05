@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TJIT-MA – Algorithm Guide</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<style>
+  :root { --ink:#1f2a44; --muted:#5b6475; --rule:#d9dde5; --accent:#2f6db5; --accent2:#d9822b; --bg:#ffffff; --box:#f4f6fa; }
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  html, body { background: var(--bg); color: var(--ink); }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; max-width: 860px; margin: 0 auto; padding: 0 16px; }
+  h1 { font-size: 22pt; margin: 0 0 4px; color: var(--ink); }
+  h2 { font-size: 15pt; margin: 26px 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--accent); break-after: avoid; }
+  h3 { font-size: 12pt; margin: 18px 0 6px; color: var(--accent); break-after: avoid; }
+  h4 { font-size: 10.5pt; margin: 12px 0 4px; break-after: avoid; }
+  p { margin: 6px 0; }
+  .subtitle { color: var(--muted); font-size: 11pt; margin-bottom: 14px; }
+  .title-page { border-bottom: 1px solid var(--rule); padding-bottom: 10px; margin-bottom: 10px; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 10px; font-size: 9.5pt; break-inside: avoid; }
+  th, td { border: 1px solid var(--rule); padding: 4px 6px; vertical-align: top; text-align: left; }
+  th { background: var(--box); }
+  pre { background: var(--box); border: 1px solid var(--rule); border-radius: 4px; padding: 8px 10px; font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; line-height: 1.35; white-space: pre-wrap; break-inside: avoid; margin: 8px 0; }
+  .note { background: #eef4fb; border-left: 4px solid var(--accent); padding: 6px 10px; margin: 8px 0; break-inside: avoid; }
+  .key { background: #fbf3ea; border-left: 4px solid var(--accent2); padding: 6px 10px; margin: 8px 0; break-inside: avoid; }
+  .fig { text-align: center; margin: 10px 0; break-inside: avoid; }
+  .fig .cap { color: var(--muted); font-size: 9pt; margin-top: 4px; }
+  pre.mermaid { background: none; border: none; text-align: center; padding: 0; }
+  pre.mermaid svg { max-width: 100% !important; max-height: 235mm; height: auto; }
+  .eq { margin: 6px 0; }
+  ol, ul { margin: 4px 0 6px 22px; padding: 0; }
+  li { margin: 2px 0; }
+  .toc { columns: 2; font-size: 10pt; }
+  .toc a { color: var(--ink); text-decoration: none; }
+  .pb { break-before: page; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background: var(--box); padding: 0 3px; border-radius: 3px; }
+  .katex { font-size: 1.02em; }
+  @media print { body { max-width: none; padding: 0; } a { color: var(--ink); } }
+</style>
+</head>
+<body>
+
+<div class="title-page">
+  <h1>TJIT-MA</h1>
+  <div class="subtitle">Algorithm guide for the thermally constrained two-stage hybrid flow shop with batch processing.<br>
+  Problem, solution representation, exact decoder, construction heuristic, neighbourhood, Pareto machinery, the TJIT-MA metaheuristic (Thermal Just-In-Time Memetic Algorithm) with formulas, steps, flowcharts and pseudocode, and the parameters used. Written so the algorithm can be understood and re-implemented from this document alone.<br>TJIT-MA was called TJIT-MA in earlier versions; the code keeps that name (<code>tjitma/</code>).</div>
+</div>
+
+<div class="toc">
+<ol>
+  <li><a href="#s1">The problem</a></li>
+  <li><a href="#s2">Solution representation</a></li>
+  <li><a href="#s3">TJIT decoder (exact evaluation)</a></li>
+  <li><a href="#s4">Problem structure used by the search</a></li>
+  <li><a href="#s5">STBC construction heuristic</a></li>
+  <li><a href="#s6">CCBN neighbourhood</a></li>
+  <li><a href="#s7">Pareto machinery</a></li>
+  <li><a href="#s8">Tabu memory</a></li>
+  <li><a href="#s9">Local search and intensification</a></li>
+  <li><a href="#s10">TJIT-MA (Thermal Just-In-Time Memetic Algorithm)</a></li>
+  <li><a href="#s11">Parameters and switches</a></li>
+  <li><a href="#s12">Implementation checklist</a></li>
+  <li><a href="#s13">Measuring results</a></li>
+</ol>
+</div>
+
+<div class="fig">
+<pre class="mermaid">
+flowchart LR
+    I[("Instance")] --> ST["STBC construction&lt;br/&gt;(initial plans)"]
+    ST --> GA["TJIT-MA&lt;br/&gt;(NSGA-II + BPX)"]
+    GA --> LS["Pareto tabu local search&lt;br/&gt;(CCBN moves: C / T / R targeted)"]
+    LS --> EV["TJIT incremental&lt;br/&gt;exact evaluation"]
+    GA --> EV
+    EV --> AR["Pareto archive"]
+    AR -->|"guides move mix, aspiration,&lt;br/&gt;local-search choices"| GA
+    AR --> F(["Approximate Pareto front"])
+</pre>
+<div class="cap">Figure 1. Architecture. The genetic algorithm evolves batch plans; its children are improved by a Pareto tabu local search; every plan is evaluated exactly by the TJIT decoder and offered to the Pareto archive.</div>
+</div>
+
+<!-- ===================================================================== 1 -->
+<h2 id="s1">1. The problem</h2>
+<p>Printed circuit boards (jobs) are processed in two stages:</p>
+<ul>
+  <li><b>Stage 1:</b> $m$ <i>unrelated</i> parallel machines. Job $j$ takes $p_{jm}$ on machine $m$.</li>
+  <li><b>Stage 2:</b> one batch chamber with capacity $Q$. A batch $B_k$ may hold jobs of total size $\sum_{j\in B_k}s_j\le Q$. The batch takes $P_k=\max_{j\in B_k}p^{(2)}_j$ (the longest job sets the time), and all its jobs complete together.</li>
+  <li><b>Thermal waiting limit:</b> a job leaves Stage 1 at temperature $T_0$ and cools as $T_j(t)=T_0e^{-\lambda_jt}$. It must enter the chamber before it falls below $T_{\min}$. Solving $T_j(t)=T_{\min}$ gives the maximum wait of job $j$:</li>
+</ul>
+<div class="eq">$$W_j=\frac{1}{\lambda_j}\ln\frac{T_0}{T_{\min}}\qquad\text{(maximum time between the end of Stage 1 and the start of its batch)}$$</div>
+<p><b>Objectives</b> (both minimised, handled as a Pareto front, no weights):</p>
+<div class="eq">$$C_{\max}=\max_j C_j,\qquad T_{\max}=\max_j\,\max\{0,\;C_j-d_j\}$$</div>
+
+<table>
+<tr><th>Symbol</th><th>Meaning</th></tr>
+<tr><td>$J=\{1..n\}$, $M=\{1..m\}$</td><td>jobs; Stage 1 machines</td></tr>
+<tr><td>$p_{jm}$, $p^{(2)}_j$</td><td>Stage 1 time of job $j$ on machine $m$; chamber time of job $j$</td></tr>
+<tr><td>$s_j$, $Q$</td><td>size of job $j$; chamber capacity</td></tr>
+<tr><td>$\lambda_j$, $T_0$, $T_{\min}$, $W_j$</td><td>cooling rate; exit temperature; minimum temperature; maximum wait</td></tr>
+<tr><td>$d_j$</td><td>due date</td></tr>
+<tr><td>$x=(B_1,\dots,B_K)$</td><td>batch plan (the solution), $\mu_j$ the Stage 1 machine of job $j$</td></tr>
+<tr><td>$G_{km}$</td><td>cell: jobs of batch $k$ processed on machine $m$</td></tr>
+<tr><td>$t_k$, $P_k$, $A_k$</td><td>start, processing time and end of batch $k$</td></tr>
+<tr><td>$R^{(k)}_m$</td><td>time machine $m$ finishes its batch-$k$ cell</td></tr>
+<tr><td>$f(x)=(C_{\max},T_{\max})$, $\mathcal A$, $\mathcal B$</td><td>objective vector; Pareto archive; evaluation budget</td></tr>
+</table>
+
+<!-- ===================================================================== 2 -->
+<h2 id="s2">2. Solution representation</h2>
+<p>A solution is a <b>batch plan</b>: an ordered list of batches, each a set of (job, machine) pairs.</p>
+<div class="eq">$$x=(B_1,\dots,B_K),\quad B_k\cap B_l=\varnothing,\quad \bigcup_k B_k=J,\quad \sum_{j\in B_k}s_j\le Q,\quad G_{km}=\{j\in B_k:\mu_j=m\}$$</div>
+<p>Example: <code>[{J1@M1, J3@M2}, {J2@M2, J4@M1}]</code>. The plan fixes <i>which jobs are batched together, the batch order and each job's machine</i>. Everything else — the order of jobs on each machine and every start time — is computed exactly by the decoder in Section 3. The search therefore never wastes effort on timing decisions that can be optimised exactly.</p>
+<div class="note"><b>Implementation:</b> store a plan as a tuple of batches, each a tuple of <code>(job, machine)</code> pairs. Keep batches immutable, so a move that leaves batch $k$ unchanged can reuse the same object. Incremental evaluation (Section 6.4) detects unchanged batches by object identity.</div>
+
+<!-- ===================================================================== 3 -->
+<h2 id="s3">3. TJIT decoder (Thermal Just-in-Time)</h2>
+<p>The decoder turns a plan into a schedule and its objective values. Its key idea: Stage 1 jobs are finished <b>just in time</b> for their batch instead of as early as possible, so they do not cool while waiting.</p>
+
+<h3>3.1 Inside a cell</h3>
+<p>Process the cell's jobs in <b>thermal-release order</b>: decreasing $W_j+p_{jm}$. In that order, let $a_j$ be the work processed after job $j$ in the cell. The cell's <b>slack</b> is how much later than the batch start the cell may finish without any job exceeding its waiting limit:</p>
+<div class="eq">$$a_j=\sum_{i\in G_{km},\ i\text{ after }j}p_{im},\qquad \sigma_{km}=\min_{j\in G_{km}}\bigl(W_j-a_j\bigr)$$</div>
+
+<h3>3.2 Sweep over the batches</h3>
+<p>Start from $R^{(0)}_m=0$ for every machine and $A_0=0$. For $k=1,\dots,K$:</p>
+<div class="eq">$$E_{km}=R^{(k-1)}_m+\sum_{j\in G_{km}}p_{jm}\qquad\text{(earliest end of the cell)}$$</div>
+<div class="eq">$$t_k=\max\Bigl\{A_{k-1},\ \max_{m:G_{km}\ne\varnothing}E_{km}\Bigr\}\qquad\text{(batch start: chamber free and all cells done)}$$</div>
+<div class="eq">$$R^{(k)}_m=\max\{E_{km},\ t_k-\sigma_{km}\}\ \text{ if }G_{km}\ne\varnothing,\ \text{else }R^{(k-1)}_m\qquad\text{(finish just in time)}$$</div>
+<div class="eq">$$P_k=\max_{j\in B_k}p^{(2)}_j,\qquad A_k=t_k+P_k,\qquad C_j=A_k\ \ (j\in B_k)$$</div>
+<p>Stage 1 times of job $j\in G_{km}$: $C_{1j}=R^{(k)}_m-a_j$, $S_{1j}=C_{1j}-p_{jm}$, wait $w_j=t_k-C_{1j}\le W_j$. Finally $C_{\max}=A_K$ and $T_{\max}=\max_k\,(A_k-D_k)^+$ with batch due date $D_k=\min_{j\in B_k}d_j$.</p>
+
+<div class="key"><b>Feasibility is local.</b> A plan is thermally feasible <b>if and only if every non-empty cell has $\sigma_{km}\ge0$</b>, because delaying the batch start is always possible. Removing a job from a cell can only raise its slack, and a single-job cell has $\sigma=W_j\ge0$. Hence every move only has to check the cells it adds jobs to, and a feasible plan always exists (one job per machine per batch).</div>
+<div class="key"><b>Exactness.</b> For a given plan, the TJIT timing gives the smallest possible batch starts and completions of all feasible timings. Since both objectives grow with every $C_j$, TJIT is optimal for $C_{\max}$, $T_{\max}$ and any combination of them. (Validated against an exact longest-path solution on 3,000 random plans.) The cell order (decreasing $W_j+p_{jm}$) is the earliest-release-date order of the cell's $1|r_j|C_{\max}$ subproblem and is optimal.</div>
+
+<div class="fig">
+<pre class="mermaid">
+flowchart TD
+    S(["Start: batch plan x = (B1..BK)"]) --> I["R[m] = 0 for every machine, A = 0, k = 1"]
+    I --> D1{"k > K?"}
+    D1 -- Yes --> O["C_max = A,  T_max = max over batches (A_k - D_k)+"] --> E(["End"])
+    D1 -- No --> C["For each cell (k,m): sort jobs by decreasing W_j + p_jm;&lt;br/&gt;slack sigma_km = min (W_j - a_j);  E_km = R[m] + work"]
+    C --> T["Batch start t_k = max(A, max_m E_km)"]
+    T --> R["Each cell ends just in time:&lt;br/&gt;R[m] = max(E_km, t_k - sigma_km)"]
+    R --> P["P_k = max p2_j;  A = t_k + P_k;  every job of B_k completes at A"]
+    P --> N["k = k + 1"] --> D1
+</pre>
+<div class="cap">Figure 2. TJIT decoder.</div>
+</div>
+
+<pre>
+TJIT(plan):
+    R[m] <- 0 for all machines;  A <- 0
+    for k = 1..K:
+        for each machine m with a non-empty cell G_km:
+            order <- G_km sorted by decreasing W_j + p_jm
+            sigma_km <- min over j in order of (W_j - work after j);  E_km <- R[m] + work of G_km
+        t_k <- max(A, max_m E_km)
+        for each non-empty cell:  R[m] <- max(E_km, t_k - sigma_km)
+        P_k <- max p2_j over B_k;  A <- t_k + P_k;  late_k <- A - min d_j over B_k
+    return C_max = A,  T_max = max(0, max_k late_k)        # cost O(n log n)
+</pre>
+
+<h3>3.3 Worked example</h3>
+<p>Two machines, $Q=4$. Jobs: J1 $(p_{j1},p_{j2})=(3,5)$, $p^{(2)}=5$, $W=6$, $d=9$; J2 $(4,6)$, 6, $W=9$, $d=16$; J3 $(5,3)$, 4, $W=5$, $d=12$; J4 $(2,4)$, 6, $W=2$, $d=14$. Plan $[\{J1@M1,J3@M2\},\{J2@M2,J4@M1\}]$:</p>
+<ul>
+  <li>Batch 1: $E_{11}=3$, $E_{12}=3$, so $t_1=3$, $P_1=5$, $A_1=8$.</li>
+  <li>Batch 2: $E_{21}=3+2=5$ (J4), $E_{22}=3+6=9$ (J2), so $t_2=\max\{8,5,9\}=9$. Cell $(2,1)$ holds only J4, so $\sigma_{21}=W_4=2$ and $R^{(2)}_1=\max\{5,9-2\}=7$: J4 runs 5–7 and waits $2\le2$. As soon as possible (ASAP) it would run 3–5 and wait 4 &gt; 2, which is infeasible.</li>
+  <li>$A_2=9+6=15=C_{\max}$; $T_{\max}=\max\{0,8-9,15-14\}=1$.</li>
+</ul>
+
+<!-- ===================================================================== 4 -->
+<h2 id="s4">4. Problem structure used by the search</h2>
+<h3>4.1 Critical path of $C_{\max}$</h3>
+<p>Every maximum in the sweep is attained by one term, which is an <b>arc</b> of the schedule:</p>
+<ul>
+  <li>batch $k$: <i>chamber arc</i> if $t_k=A_{k-1}$; <i>machine arc</i> to cell $(k,m^*)$ if $t_k=E_{km^*}&gt;A_{k-1}$;</li>
+  <li>cell $(k,m)$: <i>processing arc</i> if $R^{(k)}_m=E_{km}$; <i>thermal-pull arc</i> if $R^{(k)}_m=t_k-\sigma_{km}&gt;E_{km}$ (the machine idled so its jobs would not cool).</li>
+</ul>
+<p>Backtracking these arcs from $A_K$ gives the critical path in $O(K)$. A chamber arc continues to batch $k-1$, and a machine arc continues to its cell. A cell continues to the previous non-empty cell of the same machine, or, if that cell ended by a thermal-pull arc, to its batch start.</p>
+<div class="eq">$$C_{\max}=\sum_{k\in\Pi_P}P_k+\sum_{(k,m)\in\Pi_W}w_{km}-\sum_{(k,m)\in\Pi_\sigma}\sigma_{km}$$</div>
+<p>So a move can only reduce $C_{\max}$ if it (i) lowers some $P_k$ on the path, (ii) lowers the work $w_{km}$ of a path cell, (iii) raises the slack of a thermal-pull cell on the path, or (iv) reorders batches on the path. <b>C-moves</b> target exactly these elements.</p>
+<h3>4.2 Max structure of the chamber</h3>
+<p>The <b>dominant job</b> $\delta_k=\arg\max_{j\in B_k}p^{(2)}_j$ sets $P_k$; moving it out drops $P_k$ to the second-largest time. A job with $p^{(2)}_j\le P_k$ joins batch $k$ at no chamber cost (a <i>free rider</i>). Batch waste: $\omega_k=Q\,P_k-\sum_{j\in B_k}s_jp^{(2)}_j$.</p>
+<h3>4.3 Structure of $T_{\max}$</h3>
+<p>All jobs of a batch finish together, so only the batch due date matters: $T_{\max}=\max_k(A_k-D_k)^+$. The <b>critical tardy batch</b> is $k^*=\arg\max_k(A_k-D_k)$, and its <b>urgent job</b> $u=\arg\min_{j\in B_{k^*}}d_j$. $T_{\max}$ falls by raising $D_{k^*}$ (moving $u$ out) or by lowering $A_{k^*}$ (the critical path to batch $k^*$, found by backtracking from $A_{k^*}$). <b>T-moves</b> target these.</p>
+<h3>4.4 Machine choice rule</h3>
+<p>Whenever a job $j$ enters batch $k$, it goes to its best feasible machine. For each machine $m$ with $\sigma(G_{km}\cup\{j\})\ge0$ compute the batch start and that machine's end after the insertion, and choose lexicographically (first do not delay the batch, then free the machine early):</p>
+<div class="eq">$$\hat t_k(m)=\max\Bigl\{A_{k-1},\,E_{km}+p_{jm},\,\max_{m'\ne m}E_{km'}\Bigr\},\quad \hat R_m=\max\{E_{km}+p_{jm},\,\hat t_k(m)-\sigma(G_{km}\cup\{j\})\},\quad m^*=\operatorname*{lexargmin}_m(\hat t_k(m),\hat R_m)$$</div>
+
+<!-- ===================================================================== 5 -->
+<h2 id="s5">5. STBC construction heuristic</h2>
+<p><b>Synchronised Thermal Batch Construction</b> builds a plan batch by batch while simulating the TJIT timeline, so every decision sees the real machine-free times $R_m$ and chamber-free time $A$.</p>
+<h3>5.1 Priority views</h3>
+<div class="eq">$$\pi_{\text{EDD}}:d_j,\qquad \pi_{\text{LPT}}:-p^{(2)}_j,\qquad \pi_{\text{TIGHT}}:W_j,\qquad \pi_{\text{BLEND}(\omega)}:\ \omega\,\text{rank}_{\text{LPT}}(j)+(1-\omega)\,\text{rank}_{\text{EDD}}(j)$$</div>
+<p>LPT targets the $C_{\max}$ end of the front, EDD the $T_{\max}$ end, BLEND the middle. EDD and BLEND are "T-views".</p>
+<h3>5.2 Steps of one construction</h3>
+<ol>
+  <li><b>Seed.</b> With $e_j=\min_m(R_m+p_{jm})$ and $\delta=\bar p^{(1)}$ (mean Stage 1 time), the ready set is $\mathcal R=\{j\in U:e_j\le A+\delta\}$. The seed is the first job of $\mathcal R$ in view order, or the job with the smallest $e_j$ if $\mathcal R$ is empty. It goes to its machine by the rule of Section 4.4.</li>
+  <li><b>Fill.</b> Scan the next $2Q$ unscheduled jobs in view order that fit the capacity and a feasible machine. With $r(B)$ the ready time of the open batch, the cost of adding $j$ is
+  $$c_j(B)=\bigl[r(B\cup\{j\})-r(B)\bigr]+\max\{0,\,p^{(2)}_j-P_B\},$$
+  and for T-views it also includes the increase of the batch lateness $\mathcal L(B)=r(B)+P_B-D_B$:
+  $$c^T_j(B)=c_j(B)+\bigl[\mathcal L(B\cup\{j\})^+-\mathcal L(B)^+\bigr].$$
+  A job is <b>acceptable</b> if $c_j(B)\le\gamma\,p^{(2)}_j$ (cheaper than giving it chamber time of its own; $\gamma\in(0,1]$ is the greediness). Add the cheapest acceptable job. Repeat until none is acceptable.</li>
+  <li><b>Close</b> the batch with one TJIT step and append it to the plan; repeat from step 1 until all jobs are placed.</li>
+  <li><b>Merge pass.</b> Merge adjacent batches when capacity and cells allow and the merged plan weakly dominates the unmerged one.</li>
+</ol>
+<h3>5.3 Deterministic and randomised constructions</h3>
+<ul>
+  <li><b>Deterministic set</b> (10 plans): {EDD, LPT, TIGHT, BLEND(0.25), BLEND(0.5), BLEND(0.75)} × $\gamma\in\{0.5,1.0\}$, duplicates removed.</li>
+  <li><b>Randomised</b>: random view, $\gamma\sim U[0.4,1]$, $\omega\sim U[0.2,0.8]$. The seed and each joining job are drawn uniformly from the best 3 candidates, and the machine from the best 2 (top-$r$ choice: $\Pr[i\text{-th best}]=1/\min\{r,|C|\}$).</li>
+  <li><b>Perturbed</b>: a deterministic plan changed by 1–4 random feasible moves.</li>
+  <li><b>Random feasible plan</b> (for diversity): random job order, next-fit batching (new batch when full or with probability 0.3), random feasible machine.</li>
+</ul>
+<div class="fig">
+<pre class="mermaid">
+flowchart TD
+    S(["Start: view, gamma, omega"]) --> I["R[m] = 0, A = 0, U = jobs in view order, plan = []"]
+    I --> D0{"U empty?"}
+    D0 -- Yes --> M["Merge pass: merge adjacent batches if not worse"] --> E(["End: plan"])
+    D0 -- No --> SD["Seed: first job of U ready by A + mean p1&lt;br/&gt;(else earliest-ready job); best machine by rule 4.4"]
+    SD --> W["Scan next 2Q jobs of U: fits capacity, has a feasible machine;&lt;br/&gt;cost c_j = extra ready time + extra chamber time (+ extra lateness)"]
+    W --> D1{"Any job with c_j #lt;= gamma x p2_j?"}
+    D1 -- Yes --> AD["Add the cheapest acceptable job"] --> W
+    D1 -- No --> CL["Close batch with one TJIT step; append to plan"] --> D0
+</pre>
+<div class="cap">Figure 3. STBC construction.</div>
+</div>
+
+<!-- ===================================================================== 6 -->
+<h2 id="s6">6. CCBN neighbourhood</h2>
+<p>The <b>Critical-Chain Batch Neighbourhood</b> has eight move types. Every move is checked for capacity and for the slack of the cells it changes when it is built, so <b>every candidate is feasible</b>.</p>
+<table>
+<tr><th>Move</th><th>Definition</th><th>Feasibility check</th></tr>
+<tr><td>N1 Relocate</td><td>job $j$ to another batch (or a new single-job batch), on its best machine</td><td>capacity + receiving cell</td></tr>
+<tr><td>N2 Swap</td><td>exchange two jobs of two batches; both re-placed on their best machines</td><td>both receiving cells</td></tr>
+<tr><td>N3 Merge</td><td>two batches become one at the earlier position (cells re-placed if needed)</td><td>union cells</td></tr>
+<tr><td>N4 Split</td><td>part of a batch becomes a new batch before or after it</td><td>always feasible</td></tr>
+<tr><td>N5 Reposition</td><td>move a batch to another position; or re-sort all batches by $D_k$ (EDD)</td><td>always feasible</td></tr>
+<tr><td>N6 Machine change</td><td>job to another machine in the same batch</td><td>receiving cell</td></tr>
+<tr><td>N7 Ejection</td><td>$j$ enters a full batch by ejecting a job $i$ to a neighbouring (or new) batch</td><td>both cells</td></tr>
+<tr><td>N8 Thermal unpin</td><td>raise the slack of a thermal-pull cell: move its binding job $\arg\min_j(W_j-a_j)$, or a later job, to another machine (60 %) or the next batch</td><td>receiving cell</td></tr>
+</table>
+<h3>6.1 Targeted generators</h3>
+<table>
+<tr><th>Pool</th><th>Generators (one is drawn at random; up to 6 tries)</th></tr>
+<tr><td><b>C-moves</b> (reduce $C_{\max}$)</td><td>relocate the dominant job of a critical-path batch to a batch where it rides free (twice as likely); swap the dominant job with a shorter job of a longer batch; merge a critical batch with a neighbour; move a job of a critical cell to another machine or the next batch; unpin a thermal-pull cell on the path; reposition a critical batch by ±1</td></tr>
+<tr><td><b>T-moves</b> (reduce $T_{\max}$)</td><td>move the urgent job $u$ of $k^*$ to one of the 3 earlier batches (80 %) or to a new batch before $k^*$ (twice as likely); swap $u$ with a later-due job of the 4 earlier batches; move $k^*$ 1–2 positions forward; split $k^*$ by due date (urgent half first); a C-move on the critical path to $k^*$; EDD re-sort</td></tr>
+<tr><td><b>R-moves</b> (diversity)</td><td>random relocation (or ejection when the target is full), random swap, random machine change</td></tr>
+</table>
+<h3>6.2 Front-directed candidate list</h3>
+<p>Which pool to use depends on where the current plan sits on the archive front. With $\rho_C\in[0,1]$ its normalised $C_{\max}$ position between the archive's extremes:</p>
+<div class="eq">$$\rho_C(x)=\frac{C_{\max}(x)-\min_{\mathcal A}C_{\max}}{\max_{\mathcal A}C_{\max}-\min_{\mathcal A}C_{\max}},\qquad p_T(x)=p_{\min}+(1-2p_{\min})\bigl(1-\rho_C(x)\bigr)$$</div>
+<div class="eq">$$n_T=\bigl\lceil(1-\varepsilon_r)\,p_T\,L_c\bigr\rceil,\qquad n_C=\bigl\lceil(1-\varepsilon_r)L_c\bigr\rceil-n_T,\qquad n_R=L_c-n_T-n_C$$</div>
+<p>With $p_{\min}=0.2$, $\varepsilon_r=0.15$: plans at the low-$C_{\max}$ end get 80 % T-moves (to fill the front towards lower $T_{\max}$), and plans at the low-$T_{\max}$ end get 20 %. If the archive range is zero $p_T=0.5$; if $T_{\max}(x)=0$, $p_T=0$. A single move (as in mutation) draws its pool with probabilities $\varepsilon_r$ (R), $(1-\varepsilon_r)p_T$ (T), rest (C). Duplicate candidates are dropped; a failed C or T generator falls back to an R-move.</p>
+<h3>6.3 Exact incremental evaluation</h3>
+<p>Every candidate is evaluated exactly. Cache the sweep state $S_k=(R^{(k)},A_k)$ before every batch, plus prefix/suffix maxima of lateness. For a candidate, find the first changed batch $k_{\min}$ (by object identity) and sweep from $S_{k_{\min}-1}$. As soon as, past the last changed batch, the new state equals the cached state of the matching old batch, the rest of the schedule is unchanged: reuse the cached suffix and stop.</p>
+<div class="key"><b>Budget accounting.</b> Every exact evaluation of a new candidate (full or incremental) costs 1 unit of the budget $\mathcal B=200{,}000$, including tabu-rejected candidates (their objectives are needed for aspiration). Re-sweeping an already evaluated plan to rebuild its caches is free.</div>
+
+<!-- ===================================================================== 7 -->
+<h2 id="s7">7. Pareto machinery</h2>
+<h3>7.1 Dominance and archive</h3>
+<div class="eq">$$y\prec x\iff f_i(y)\le f_i(x)\ \forall i\ \text{and}\ \exists i:f_i(y)&lt;f_i(x);\qquad y\preceq x\iff f_i(y)\le f_i(x)\ \forall i$$</div>
+<p><b>Archive update</b> for every evaluated plan $y$: if no archived $a$ satisfies $a\preceq y$, remove all archived points dominated by $y$ and insert $y$ ("$y$ enters the archive"). On an exact tie of objectives, keep the plan with less total waiting $\sum_j w_j$. The archive is uncapped (fronts are small).</p>
+<h3>7.2 Amount of domination</h3>
+<p>With floored ranges $R_i=\max\{\text{range of }f_i\text{ in }\mathcal A,\ \text{range in the initial plans},\ 1\}$:</p>
+<div class="eq">$$\Delta\mathrm{dom}(a,y)=\prod_{i:\,f_i(a)\ne f_i(y)}\frac{|f_i(a)-f_i(y)|}{R_i},\qquad \bar\Delta(y)=\frac{1}{|\mathcal D_y|}\sum_{d\in\mathcal D_y}\Delta\mathrm{dom}(d,y),\quad \mathcal D_y=\{d:d\prec y\}$$</div>
+<p>$\bar\Delta(y)=0$ when nothing dominates $y$. It measures "how far behind" a dominated plan is, without weights.</p>
+<h3>7.3 Hypervolume and contribution</h3>
+<p>Normalise $\tilde f_i=(f_i-z^*_i)/(z^{\text{nad}}_i-z^*_i)$, sort the front by $\tilde f_1$ ascending, reference point $r=(1.1,1.1)$:</p>
+<div class="eq">$$HV(\mathcal A)=\sum_{i=1}^{|\mathcal A|}\bigl(\tilde f_1^{(i+1)}-\tilde f_1^{(i)}\bigr)\bigl(r_2-\tilde f_2^{(i)}\bigr),\quad \tilde f_1^{(|\mathcal A|+1)}:=r_1;\qquad HVC(y)=HV(\mathcal A\cup\{y\})-HV(\mathcal A)$$</div>
+<p>For an archived point the exclusive contribution is the rectangle between it and its two neighbours on the front.</p>
+<h3>7.4 Non-dominated sorting, crowding distance, partition distance</h3>
+<div class="eq">$$F_1=\mathrm{ND}(P),\quad F_r=\mathrm{ND}\Bigl(P\setminus\bigcup_{q&lt;r}F_q\Bigr);\qquad CD(x)=\sum_{i=1}^{2}\frac{f_i(x^+)-f_i(x^-)}{f_i^{\max}-f_i^{\min}}\ \ (\text{boundary points: }\infty)$$</div>
+<p>Crowded comparison: $x\prec_ny\iff\text{rank}(x)&lt;\text{rank}(y)\ \lor\ (\text{equal rank}\land CD(x)&gt;CD(y))$. Decision-space diversity uses a Jaccard distance over job pairs that share a batch, $\mathcal P(x)=\{(i,j):i&lt;j,\ \beta_i=\beta_j\}$:</p>
+<div class="eq">$$d(x,x')=1-\frac{|\mathcal P(x)\cap\mathcal P(x')|}{|\mathcal P(x)\cup\mathcal P(x')|}$$</div>
+
+<!-- ===================================================================== 8 -->
+<h2 id="s8">8. Tabu memory</h2>
+<p><b>Attributes.</b> When a job $j$ leaves a batch that started at $t_{\text{old}}$, putting $j$ into any batch whose start lies in the <b>time zone</b> $\mathcal Z_j=[t_{\text{old}}-\tfrac12\bar P,\ t_{\text{old}}+\tfrac12\bar P]$, with $\bar P$ the mean batch time, becomes tabu. Time zones survive merges and splits, which batch indices would not. A machine change stores (job, old machine).</p>
+<table>
+<tr><th>Move</th><th>Stored attribute (forbids reversing the move)</th></tr>
+<tr><td>N1, N2, N4, N7, N8 (to another batch)</td><td>$(j,\mathcal Z_j)$ for each moved job</td></tr>
+<tr><td>N3 merge</td><td>$(j,\mathcal Z_j)$ for the jobs of the later batch</td></tr>
+<tr><td>N5 reposition</td><td>the batch's urgent job and its old start zone</td></tr>
+<tr><td>N6, N8 (machine change)</td><td>(job, old machine)</td></tr>
+</table>
+<div class="eq">$$\tau=\Bigl\lceil\max(1,\theta\sqrt n)\;u\;\varphi\Bigr\rceil,\quad u\sim U(0.8,1.2)$$</div>
+<p>TJIT-MA's local searches are short, so the tenure factor is fixed at $\varphi=1$ and every call starts with a fresh memory. <b>Aspiration:</b> a tabu move is allowed if its result enters the archive.</p>
+
+<!-- ===================================================================== 9 -->
+<h2 id="s9">9. Local search and intensification</h2>
+<h3>9.1 Pareto tabu local search (PARETO-TABU-LS)</h3>
+<p>From plan $x$, for $L_{TS}$ iterations: build $L_c$ front-directed candidates, evaluate them, keep the admissible ones (non-tabu, or entering the archive). Let $\mathrm{Dom}$ be those dominating $x$.</p>
+<div class="eq">$$x\leftarrow\begin{cases}\operatorname*{lexbest}_{y\in\mathrm{Dom}}\bigl(\max HVC(y),\ \min\bar\Delta_{\mathcal A}(y)\bigr) & \mathrm{Dom}\ne\varnothing\\ \arg\min_{y\in\mathrm{ND}(\text{admissible})}\ \bigl(\bar\Delta_{\mathcal A}(y),\ -HVC(y)\bigr) & \text{otherwise (tabu walk; may worsen)}\end{cases}$$</div>
+<p>Make the reverse move tabu. Return the non-dominated visited plan with the largest HVC. <b>Descent</b> variant (switch <code>descent</code>): no memory, and stop as soon as no candidate dominates $x$.</p>
+<div class="fig">
+<pre class="mermaid">
+flowchart TD
+    S(["Start: plan x, iterations L_TS"]) --> D0{"L_TS iterations done?"}
+    D0 -- Yes --> R["Return the visited non-dominated plan&lt;br/&gt;with the largest HV contribution"] --> E(["End"])
+    D0 -- No --> G["Build L_c front-directed CCBN candidates"]
+    G --> V["Evaluate each exactly; offer each to the archive"]
+    V --> F["Drop tabu candidates unless they entered the archive"]
+    F --> D1{"Any candidate dominates x?"}
+    D1 -- Yes --> B["x = dominating candidate with the largest HVC&lt;br/&gt;(tie: smallest domination by archive)"]
+    D1 -- No --> W["x = non-dominated candidate closest to the archive&lt;br/&gt;(tabu walk: may worsen)"]
+    B --> T["Make the reverse move tabu"]
+    W --> T
+    T --> D0
+</pre>
+<div class="cap">Figure 4. Pareto tabu local search.</div>
+</div>
+<h3>9.2 Extreme-point intensification</h3>
+<p>The two ends of the front are the lexicographic optima. From the archive's lowest-$C_{\max}$ plan, run a short tabu search using only C-moves and comparing $(C_{\max},T_{\max})$ lexicographically; from the lowest-$T_{\max}$ plan, only T-moves and $(T_{\max},C_{\max})$. Each step moves to the lexicographically best admissible candidate. Stop early at the instance lower bound:</p>
+<div class="eq">$$LB_C=\max\Bigl\{\min_j\min_mp_{jm}+\sum_\ell P^{\text{frac}}_\ell,\ \ \tfrac1m\sum_j\min_mp_{jm}+\min_jp^{(2)}_j,\ \ \max_j\bigl(\min_mp_{jm}+p^{(2)}_j\bigr)\Bigr\},\qquad LB_T=\max_j\bigl(\min_mp_{jm}+p^{(2)}_j-d_j\bigr)^+$$</div>
+<p>$P^{\text{frac}}_\ell$ is the time of the $\ell$-th capacity chunk when jobs sorted by decreasing $p^{(2)}$ fill capacity $Q$ fractionally. Switch <code>descent</code> stops at the first non-improving step; <code>off</code> disables intensification.</p>
+
+<!-- ===================================================================== 10 -->
+<h2 id="s10" class="pb">10. TJIT-MA (Thermal Just-In-Time Memetic Algorithm)</h2>
+<p><b>Family:</b> genetic algorithm — NSGA-II (non-dominated sorting, crowding distance, elitism) with a batch-preserving crossover and a Pareto tabu search as improvement operator (memetic algorithm).</p>
+<h3>10.1 Features</h3>
+<ul>
+  <li><b>Population covers the front</b> naturally, with NSGA-II ranking and crowding.</li>
+  <li><b>BPX crossover</b> passes <i>whole batches</i> (building blocks) from one parent to the other, and is always feasible.</li>
+  <li><b>Selective local search:</b> only children that enter the archive, plus a fraction $p_{ls}$ of the others, get a Pareto tabu search, so the budget is shared between evolution and improvement.</li>
+  <li><b>Diversity:</b> near-duplicate initial plans rejected; equal-objective plans demoted one front (plateaus kept); immigrants after stagnation.</li>
+</ul>
+<h3>10.2 Batch-Preserving Crossover (BPX)</h3>
+<p>Receiver $p_1$, donor $p_2$ with $K_2$ batches. Pick a block of consecutive donor batches:</p>
+<div class="eq">$$\mathbb B=(B^{(2)}_u,\dots,B^{(2)}_v),\quad v-u+1\sim U\{1,\dots,\lceil K_2/2\rceil\},\quad J_{\mathbb B}=\bigcup_{k=u}^vB^{(2)}_k$$</div>
+<p>The block starts, with probability 0.5, at the donor batch with the least waste $\omega_k$ (Section 4.2), otherwise at a random batch. Remove the jobs $J_{\mathbb B}$ from $p_1$, drop empty batches, and insert the block where it starts at the same <i>relative</i> time:</p>
+<div class="eq">$$q=\min\Bigl\{k:\ \frac{t^{(1)}_k}{C_{\max}(p_1)}\ge\frac{t^{(2)}_u}{C_{\max}(p_2)}\Bigr\}$$</div>
+<p>Consolidation: the first pair of adjacent batches (at least one of which shrank) that fits capacity and cells is merged into a second child; the merged child replaces the unmerged one unless it is dominated by it. The child is always feasible: shrunk cells keep their slack, and donor cells were feasible in $p_2$.</p>
+<p><i>Example:</i> $p_1=[\{1,4\},\{2,6\},\{3,5\},\{7\}]$, $p_2=[\{1,2\},\{4,5,7\},\{3\},\{6\}]$, block $\{4,5,7\}$. Removing it from $p_1$ gives $[\{1\},\{2,6\},\{3\}]$; inserting gives the child $[\{1\},\{4,5,7\},\{2,6\},\{3\}]$.</p>
+<h3>10.3 Steps</h3>
+<ol>
+  <li><b>Initial population</b> of $N$: the non-dominated deterministic STBC plans (at most $N/3$); then randomised STBC plans (50 % of $N$); perturbed deterministic plans (20 %); random feasible plans for the rest. A plan is rejected if it duplicates one already in, or its partition distance to one is below 0.05. All are evaluated and offered to the archive.</li>
+  <li><b>Rank</b> the population (non-dominated sorting) and compute crowding distances per front.</li>
+  <li><b>Selection:</b> two binary tournaments on (rank, then larger crowding distance) give $p_1,p_2$.</li>
+  <li><b>Crossover:</b> with probability $p_c$, children $\text{BPX}(p_1,p_2)$ and $\text{BPX}(p_2,p_1)$; otherwise copies of the parents. Each child is evaluated.</li>
+  <li><b>Mutation:</b> with probability $p_m$, one front-directed CCBN move.</li>
+  <li><b>Local search:</b> if the child entered the archive, or with probability $p_{ls}$: PARETO-TABU-LS for $L_{TS}$ iterations with $L_c$ candidates (Lamarckian: the improved plan replaces the child).</li>
+  <li>Repeat 3–6 until $N$ offspring exist.</li>
+  <li><b>Survival:</b> from parents ∪ offspring remove exact duplicate plans; among plans with an identical objective vector, all but the one farthest (partition distance) from a sample of others are demoted by one front; keep the best $N$ by (rank, crowding distance).</li>
+  <li><b>Every 10 generations:</b> extreme-point intensification (15 iterations at each end).</li>
+  <li><b>Stagnation:</b> if the archive has not changed for 10 generations, replace the last 15 % of the population by new randomised STBC plans.</li>
+  <li>Repeat from step 2 until the budget is used; <b>return</b> the archive.</li>
+</ol>
+<div class="eq">$$\text{evaluations per generation}\approx N\,(1+p_{ls}\,L_{TS}\,L_c),\qquad G\approx\frac{\mathcal B}{N(1+p_{ls}L_{TS}L_c)}$$</div>
+<div class="fig">
+<pre class="mermaid">
+flowchart TD
+    S(["Start"]) --> I["Initial population N:&lt;br/&gt;non-dominated deterministic STBC (up to N/3),&lt;br/&gt;50% randomised STBC, 20% perturbed, rest random feasible;&lt;br/&gt;reject near-duplicates"]
+    I --> AR["Archive = non-dominated plans"]
+    AR --> D0{"Budget used?"}
+    D0 -- Yes --> REP["Report the Pareto archive"] --> E(["End"])
+    D0 -- No --> RK["Non-dominated sorting (rank) + crowding distance"]
+    RK --> SEL["Binary tournament: select parents p1, p2"]
+    SEL --> D1{"r #lt; pc?"}
+    D1 -- Yes --> X["BPX crossover: copy a block of whole batches&lt;br/&gt;from the donor into the receiver"]
+    D1 -- No --> CP["Children = copies of the parents"]
+    X --> D2{"r #lt; pm?"}
+    CP --> D2
+    D2 -- Yes --> MU["Mutation: one front-directed CCBN move"]
+    D2 -- No --> D3
+    MU --> D3{"Child entered archive  or  r #lt; p_ls?"}
+    D3 -- Yes --> LS["Pareto tabu local search&lt;br/&gt;(L_TS iterations x L_c candidates)"]
+    D3 -- No --> ADD
+    LS --> ADD["Add child to offspring Q"]
+    ADD --> D4{"N offspring?"}
+    D4 -- No --> SEL
+    D4 -- Yes --> SV["Elitist survival: best N of P and Q&lt;br/&gt;by rank, then crowding distance"]
+    SV --> D5{"Generation multiple of 10?"}
+    D5 -- Yes --> IN["Extreme-point intensification"] --> D6
+    D5 -- No --> D6{"Archive unchanged for 10 generations?"}
+    D6 -- Yes --> IM["Replace the worst 15% with immigrants"] --> D0
+    D6 -- No --> D0
+</pre>
+<div class="cap">Figure 5. TJIT-MA flowchart.</div>
+</div>
+<pre>
+TJIT-MA(instance, budget B, N, L_TS, p_ls, Lc, pc = 0.9, pm = 0.3, ls_mode = tabu):
+    P <- initial_population(N)                      # every plan evaluated and offered to archive A
+    gen <- 0
+    while budget left:
+        rank <- nondominated_sort(P);   cd <- crowding distance within each front
+        Q <- []
+        while |Q| < N:
+            p1 <- tournament(P);  p2 <- tournament(P)        # smaller (rank, -cd) wins
+            pairs <- [BPX(p1, p2), BPX(p2, p1)] if rand() < pc else [(p1, none), (p2, none)]
+            for (child, merged) in pairs:
+                evaluate(child);  if merged exists: evaluate(merged); if child does not dominate merged: child <- merged
+                if rand() < pm:   child <- one front-directed CCBN move of child  (evaluated)
+                if ls_mode != none and (child entered A or rand() < p_ls):
+                    child <- PARETO_TABU_LS(child, L_TS, Lc)      # or descent
+                Q.append(child)
+        P <- survive(P + Q, N);   gen <- gen + 1
+        if gen mod 10 = 0:   intensify_extremes(A, 15 iterations)
+        if A unchanged for 10 generations:   replace the last 15% of P by randomised STBC plans
+    return A
+
+survive(pool, N):
+    remove exact duplicate plans;  rank <- nondominated_sort(pool)
+    for each group of plans with the same objective vector: keep the most distant one, others rank + 1
+    return the first N plans ordered by (rank, decreasing crowding distance)
+</pre>
+
+<!-- ===================================================================== 11 -->
+<h2 id="s11">11. Parameters and switches</h2>
+<table>
+<tr><th>Parameter</th><th>Meaning</th><th>Value</th></tr>
+<tr><td>$\mathcal B$</td><td>exact evaluations per run</td><td>200,000</td></tr>
+<tr><td>$N$</td><td>population size</td><td><b>20</b></td></tr>
+<tr><td>$L_{TS}$</td><td>local-search iterations per call</td><td><b>30</b></td></tr>
+<tr><td>$p_{ls}$</td><td>local-search probability for children not entering the archive</td><td><b>0.5</b></td></tr>
+<tr><td>$L_c$</td><td>candidates per local-search iteration (from a pilot over {8, 16, 32})</td><td>16</td></tr>
+<tr><td>$p_c$, $p_m$</td><td>crossover, mutation probability</td><td>0.9, 0.3</td></tr>
+<tr><td>$\theta$</td><td>tabu tenure factor</td><td>0.5</td></tr>
+<tr><td>$\varepsilon_r$, $p_{\min}$</td><td>random-move share; floor of the C/T split</td><td>0.15, 0.2</td></tr>
+<tr><td>initial plans</td><td>composition; min. partition distance</td><td>see 10.3; 0.05</td></tr>
+<tr><td>stagnation</td><td>generations without archive change; immigrants</td><td>10 gen., 15 %</td></tr>
+<tr><td>intensification</td><td>iterations per extreme; when</td><td>15; every 10 generations</td></tr>
+<tr><td>switches</td><td>local search; intensification</td><td><code>ls_mode</code> tabu/descent/none; <code>intensify_mode</code> tabu/descent/off</td></tr>
+</table>
+<p>Bold values were tuned by a design of experiments: a $3^3$ screening at 50k evaluations on six calibration instances ($N\in\{20,40,60\}$, $L_{TS}\in\{5,15,30\}$, $p_{ls}\in\{0.25,0.5,1\}$), then the best 3 configurations at 200k with every switch setting and 5 replications, ranked by relative hypervolume deficit. A configuration within 0.25 percentage points of the best and at least 10 % faster is preferred. The tabu local search was selected over the memoryless descent and over pure NSGA-II (<code>ls_mode</code> = none).</p>
+
+<!-- ===================================================================== 12 -->
+<h2 id="s12">12. Implementation checklist</h2>
+<ol>
+  <li><b>Instance:</b> read $p_{jm}$, $p^{(2)}_j$, $s_j$, $Q$, $d_j$, $\lambda_j$, $T_0$, $T_{\min}$; compute $W_j$, $W_j+p_{jm}$, $\min_mp_{jm}$, $\bar p^{(1)}$, $LB_C$, $LB_T$.</li>
+  <li><b>Decoder:</b> cell slack (Section 3.1), full sweep with caches (states before each batch, batch starts, arcs, prefix/suffix lateness), incremental evaluation, critical-path backtracking. Test it on the worked example in Section 3.3.</li>
+  <li><b>Archive:</b> offer/insert with the tie rule, ranges with floors, $\bar\Delta$, HVC, crowding.</li>
+  <li><b>Machine rule</b> (Section 4.4) and <b>moves</b> N1–N8 that return a feasible plan or nothing, each carrying the tabu attributes they would create and the ones that would reverse them.</li>
+  <li><b>Candidate list</b> (Section 6.2) with the C/T/R generators.</li>
+  <li><b>STBC</b> (deterministic, randomised, perturbed, random plans).</li>
+  <li><b>Tabu memory</b> with time zones, machine attributes and tenure.</li>
+  <li><b>Local search</b> (tabu and descent) and <b>intensification</b>.</li>
+  <li><b>Budget counter</b> that raises a stop signal at $\mathcal B$; charge every candidate evaluation.</li>
+  <li><b>TJIT-MA</b> main loop as in Section 10.</li>
+</ol>
+<table>
+<tr><th>Component</th><th>File in <code>Project1/code/</code></th></tr>
+<tr><td>TJIT decoder, incremental evaluation, critical path</td><td><code>common/evaluator.py</code> (reference decoder: <code>common/tjit.py</code>)</td></tr>
+<tr><td>STBC construction</td><td><code>common/stbc.py</code></td></tr>
+<tr><td>CCBN moves, machine rule, candidate list</td><td><code>common/moves.py</code></td></tr>
+<tr><td>Archive, dominance, HV, crowding, sorting</td><td><code>common/pareto.py</code></td></tr>
+<tr><td>Tabu memory</td><td><code>common/tabu.py</code></td></tr>
+<tr><td>Local search, intensification</td><td><code>common/ls.py</code></td></tr>
+<tr><td>Budget, archive and trace</td><td><code>common/context.py</code></td></tr>
+<tr><td>TJIT-MA</td><td><code>tjitma/algorithm.py</code></td></tr>
+</table>
+
+<!-- ===================================================================== 13 -->
+<h2 id="s13">13. Measuring results</h2>
+<ul>
+  <li><b>Relative hypervolume deficit</b> against the best known front $\mathcal A_{\text{ref}}$ (union of all fronts found): $RHD=100\,(HV_{\text{ref}}-HV(\mathcal A))/HV_{\text{ref}}$. Lower is better; used to tune and compare.</li>
+  <li><b>Weighted read-out</b> for comparison with weighted-sum methods: $Z_\alpha(\mathcal A)=\min_{x\in\mathcal A}[\alpha C_{\max}(x)+(1-\alpha)T_{\max}(x)]$, $\alpha\in\{0,0.25,0.5,0.75,1\}$. Every weighted-sum optimum lies on the Pareto front, so one front answers all weights.</li>
+  <li><b>Coverage</b> $C(A,B)$: the share of $B$'s points weakly dominated by a point of $A$.</li>
+</ul>
+<p>TJIT-MA was run 10 times (seeds 1–10, 200k evaluations each) on all 147 official instances; every plan of all 1,470 runs was feasible. On the 105 instances with feasible benchmark results each run's best $C_{\max}$ was on average 3.6 % and its best $T_{\max}$ 11.8 % below the best values the benchmark reached in any of its runs, and its front dominated every benchmark point in 1,035 of the 1,050 runs (98.6 %). The coefficient of variation of the best $C_{\max}$ over the 10 runs of an instance is 0.22 % on average.</p>
+
+<script>
+  mermaid.initialize({ startOnLoad: false, theme: "neutral", flowchart: { useMaxWidth: true, htmlLabels: true }, themeVariables: { fontSize: "13px" } });
+  window.addEventListener("load", function () {
+    renderMathInElement(document.body, { delimiters: [ {left: "$$", right: "$$", display: true}, {left: "$", right: "$", display: false} ], throwOnError: false });
+    mermaid.run({ querySelector: "pre.mermaid" }).then(function () { document.body.setAttribute("data-rendered", "yes"); });
+  });
+</script>
+</body>
+</html>

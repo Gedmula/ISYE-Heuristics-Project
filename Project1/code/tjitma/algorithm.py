@@ -1,0 +1,229 @@
+"""TJIT-MA – Thermal Just-In-Time Memetic Algorithm (Algorithm_Design.md §7).
+
+NSGA-II core (Eqs. 37-39), batch-preserving crossover BPX (41a-41b), partition distance (42),
+optional local search ls_mode in {'tabu', 'descent', 'none'} (§6.2), extreme intensification."""
+import math
+
+import numpy as np
+
+from common.context import BudgetReached, Context
+from common.ls import intensify_extremes, local_search
+from common.moves import cells_feasible, front_pT, gen_candidates
+from common.pareto import crowding, dominates, nondominated_sort
+from common.stbc import deterministic_set, perturb, random_plan, randomized
+
+DEFAULTS = dict(N=40, L_TS=15, p_ls=0.5, ls_mode="tabu", intensify_mode="tabu", Lc=16, pc=0.9,
+                pm=0.3, theta=0.5, eps_r=0.15, p_min=0.2, intensify_every=10, intensify_iters=15,
+                immigrant_frac=0.15, stagnation_gens=10, d_min=0.05)
+
+
+def labels(inst, S):
+    lab = np.empty(inst["n"], dtype=np.int32)
+    for k, b in enumerate(S.plan):
+        for j, _ in b:
+            lab[j] = k
+    return lab
+
+
+def partition_distance(la, lb):
+    """Co-batch Jaccard distance (Eq. 42): 1 - |pairs together in both| / |pairs together in either|."""
+    sa = np.triu(la[:, None] == la[None, :], 1)
+    sb = np.triu(lb[:, None] == lb[None, :], 1)
+    union = np.logical_or(sa, sb).sum()
+    if union == 0:
+        return 0.0
+    return 1.0 - float(np.logical_and(sa, sb).sum()) / float(union)
+
+
+def bpx(inst, p1, p2, rng):
+    """Batch-preserving crossover: receiver p1, donor p2 (Schedules). Returns (child, merged|None)."""
+    K2 = p2.K
+    length = rng.randint(1, max(1, math.ceil(K2 / 2)))
+    if rng.random() < 0.5:                       # start at the least wasteful donor batch (20)
+        waste = [inst["Q"] * p2.P[k] - sum(inst["s"][j] * inst["p2"][j] for j, _ in p2.plan[k])
+                 for k in range(K2)]
+        u = min(range(K2), key=lambda k: waste[k])
+    else:
+        u = rng.randrange(K2)
+    u = min(u, K2 - length)
+    block = p2.plan[u:u + length]
+    J = {j for b in block for j, _ in b}
+    rel = p2.t[u] / p2.cmax                      # relative start time (41b)
+    receiver, shrunk = [], []
+    q = None
+    for k, b in enumerate(p1.plan):
+        if q is None and p1.t[k] / p1.cmax >= rel:
+            q = len(receiver)
+        nb = tuple(x for x in b if x[0] not in J)
+        if nb:
+            receiver.append(b if len(nb) == len(b) else nb)
+            shrunk.append(len(nb) < len(b))
+    if q is None:
+        q = len(receiver)
+    child = tuple(receiver[:q]) + tuple(block) + tuple(receiver[q:])
+    flags = shrunk[:q] + [False] * len(block) + shrunk[q:]
+    # consolidation: one merge of adjacent batches, at least one of which shrank
+    merged = None
+    for k in range(len(child) - 1):
+        if (flags[k] or flags[k + 1]) and \
+                sum(inst["s"][j] for j, _ in child[k] + child[k + 1]) <= inst["Q"] and \
+                cells_feasible(inst, child[k] + child[k + 1]):
+            merged = child[:k] + (child[k] + child[k + 1],) + child[k + 2:]
+            break
+    return child, merged
+
+
+def run(inst, budget, seed, **params):
+    P = dict(DEFAULTS, **params)
+    ctx = Context(inst, budget, seed)
+    inst, rng, A = ctx.inst, ctx.rng, ctx.archive
+    N = int(P["N"])
+    pop = []
+
+    def lab(S):
+        return labels(inst, S)
+
+    try:
+        # ---------------- initial population (§4 mix)
+        keys, labs = set(), []
+
+        def admit(plan):
+            S, _ = ctx.eval_plan(plan)
+            if S.key() in keys:
+                return False
+            la = lab(S)
+            if any(partition_distance(la, x) < P["d_min"] for x in labs):
+                return False
+            keys.add(S.key())
+            labs.append(la)
+            pop.append(S)
+            return True
+
+        det = deterministic_set(inst)
+        det_S = [ctx.rebuild(p) for p in det]
+        ranks = nondominated_sort([S.f for S in det_S])
+        det_nd = [S.plan for S, r in zip(det_S, ranks) if r == 0][: max(1, N // 3)]
+        for p in det_nd:
+            admit(p)
+        quotas = [("rand", int(0.5 * N)), ("pert", int(0.2 * N))]
+        for kind, q in quotas:
+            got, tries = 0, 0
+            while got < q and tries < 5 * q:
+                tries += 1
+                plan = randomized(inst, rng) if kind == "rand" else perturb(inst, rng.choice(det), rng)
+                got += admit(plan)
+        tries = 0
+        while len(pop) < N and tries < 10 * N:
+            tries += 1
+            admit(random_plan(inst, rng))
+        while len(pop) < max(2, N // 2):          # never start with a degenerate population
+            S, _ = ctx.eval_plan(randomized(inst, rng))
+            pop.append(S)
+        ctx.stats["init_front"] = A.front()
+        A.set_R0([S.f for S in pop])
+
+        gen, stagnant, version = 0, 0, A.version
+        hist = ctx.history
+        hist.update(gens=[], immigrations=[], intensify=[])
+
+        def record():
+            fs_ = [S.f for S in pop]
+            rk = nondominated_sort(fs_)
+            hist["gens"].append(dict(evals=ctx.evals, pop=fs_, rank1=sum(1 for r in rk if r == 0),
+                                     archive=len(A), ls_calls=ctx.stats.get("ls_calls", 0)))
+        record()
+        while True:
+            fs = [S.f for S in pop]
+            rank = nondominated_sort(fs)
+            cd = [0.0] * len(pop)
+            for r in set(rank):
+                idx = [i for i in range(len(pop)) if rank[i] == r]
+                for i, v in zip(idx, crowding([fs[i] for i in idx])):
+                    cd[i] = v
+
+            def tournament():
+                a, b = rng.sample(range(len(pop)), 2)
+                return pop[a] if (rank[a], -cd[a]) <= (rank[b], -cd[b]) else pop[b]
+
+            offspring = []
+            while len(offspring) < N:
+                p1, p2 = tournament(), tournament()
+                if rng.random() < P["pc"]:
+                    pairs = [bpx(inst, p1, p2, rng), bpx(inst, p2, p1, rng)]
+                else:
+                    pairs = [(p1.plan, None), (p2.plan, None)]
+                for child, merged in pairs:
+                    S, entered = ctx.eval_plan(child)
+                    if merged is not None:
+                        Sm, e2 = ctx.eval_plan(merged)
+                        if not dominates(S.f, Sm.f):
+                            S, entered = Sm, entered or e2
+                    if rng.random() < P["pm"]:
+                        c = gen_candidates(inst, S, 1, front_pT(A, S.f, P["p_min"]), rng, P["eps_r"])
+                        if c:
+                            _, _, e3 = ctx.eval_cand(S, c[0])
+                            S, entered = ctx.rebuild(c[0].plan), entered or e3
+                    if P["ls_mode"] != "none" and (entered or rng.random() < P["p_ls"]):
+                        S = local_search(ctx, S, P["ls_mode"], P["L_TS"], P["Lc"], P["theta"],
+                                         P["eps_r"], P["p_min"])
+                        ctx.bump("ls_calls")
+                    offspring.append(S)
+            pop = survive(inst, pop + offspring, N, rng)
+            gen += 1
+            ctx.stats["generations"] = gen
+            record()
+            if gen % P["intensify_every"] == 0 and P["intensify_mode"] != "off":
+                hist["intensify"].append(ctx.evals)
+                intensify_extremes(ctx, P["intensify_mode"], P["intensify_iters"], P["Lc"], P["theta"])
+            if A.version == version:
+                stagnant += 1
+            else:
+                stagnant, version = 0, A.version
+            if stagnant >= P["stagnation_gens"]:
+                stagnant = 0
+                k = max(1, int(P["immigrant_frac"] * N))
+                for i in range(max(0, len(pop) - k), len(pop)):
+                    S, _ = ctx.eval_plan(randomized(inst, rng))
+                    pop[i] = S
+                ctx.bump("immigrations")
+                hist["immigrations"].append(ctx.evals)
+    except BudgetReached:
+        pass
+    return ctx
+
+
+def survive(inst, pool, N, rng):
+    """NSGA-II elitist survival with duplicate handling (§7): duplicate plans removed; among plans
+    with the same objective vector all but the most distant one are demoted by one front."""
+    uniq, seen = [], set()
+    for S in pool:
+        if S.key() not in seen:
+            seen.add(S.key())
+            uniq.append(S)
+    fs = [S.f for S in uniq]
+    rank = nondominated_sort(fs)
+    groups = {}
+    for i, f in enumerate(fs):
+        groups.setdefault(f, []).append(i)
+    for f, idx in groups.items():
+        if len(idx) > 1:
+            labs = {i: labels(inst, uniq[i]) for i in idx}
+            others = [i for i in range(len(uniq)) if i not in idx]
+            sample = rng.sample(others, min(5, len(others))) if others else []
+            slabs = [labels(inst, uniq[i]) for i in sample]
+
+            def spread(i):
+                return sum(partition_distance(labs[i], x) for x in slabs) if slabs else 0.0
+            keep = max(idx, key=spread)
+            for i in idx:
+                if i != keep:
+                    rank[i] += 1
+    order = []
+    for r in sorted(set(rank)):
+        idx = [i for i in range(len(uniq)) if rank[i] == r]
+        cd = crowding([fs[i] for i in idx])
+        idx = [i for _, i in sorted(zip(cd, idx), key=lambda x: -x[0])]
+        order.extend(idx)
+        if len(order) >= N:
+            break
+    return [uniq[i] for i in order[:N]]
