@@ -1,0 +1,49 @@
+stage,model,instance,response,design_points,r2,adj_r2,rmse,df_resid
+screening,main effects (19 terms),G1,RHD,37,0.6204,0.2407,8.9312,18
+screening,main effects (19 terms),G1,log time,37,0.9319,0.8639,0.175,18
+screening,main effects (19 terms),G2,RHD,37,0.6191,0.2382,3.1068,18
+screening,main effects (19 terms),G2,log time,37,0.939,0.878,0.1657,18
+screening,main effects (19 terms),G3,RHD,37,0.5616,0.1231,8.0647,18
+screening,main effects (19 terms),G3,log time,37,0.9488,0.8975,0.1446,18
+screening,main effects (19 terms),G4,RHD,37,0.5894,0.1787,6.7912,18
+screening,main effects (19 terms),G4,log time,37,0.9759,0.9517,0.1051,18
+screening,main effects (19 terms),G5,RHD,37,0.8167,0.6333,4.4209,18
+screening,main effects (19 terms),G5,log time,37,0.9535,0.9069,0.1523,18
+screening,main effects (19 terms),G6,RHD,37,0.785,0.57,2.4173,18
+screening,main effects (19 terms),G6,log time,37,0.967,0.9339,0.1353,18
+screening,main effects (19 terms),S1_20Jobs_Tight,RHD,37,0.6633,0.3266,2.8854,18
+screening,main effects (19 terms),S1_20Jobs_Tight,log time,37,0.9614,0.9228,0.1311,18
+screening,main effects (19 terms),S2_50Jobs_Moderate,RHD,37,0.7336,0.4671,3.4612,18
+screening,main effects (19 terms),S2_50Jobs_Moderate,log time,37,0.9492,0.8985,0.1665,18
+screening,main effects (19 terms),S3_100Jobs_Loose,RHD,37,0.8613,0.7226,2.6385,18
+screening,main effects (19 terms),S3_100Jobs_Loose,log time,37,0.9388,0.8776,0.1672,18
+screening,main effects (19 terms),S4_100Jobs_Tight,RHD,37,0.7912,0.5824,3.3403,18
+screening,main effects (19 terms),S4_100Jobs_Tight,log time,37,0.9607,0.9213,0.1351,18
+screening,main effects (19 terms),S5_200Jobs_Moderate,RHD,37,0.7923,0.5845,3.0567,18
+screening,main effects (19 terms),S5_200Jobs_Moderate,log time,37,0.9608,0.9216,0.136,18
+screening,main effects (19 terms),S6_200Jobs_Tight,RHD,37,0.8776,0.7553,2.7302,18
+screening,main effects (19 terms),S6_200Jobs_Tight,log time,37,0.953,0.906,0.1465,18
+response surface,full quadratic (21 terms),G1,RHD,27,0.5962,-0.75,15.1691,6
+response surface,full quadratic (21 terms),G1,log time,27,0.9798,0.9126,0.0983,6
+response surface,full quadratic (21 terms),G2,RHD,27,0.6373,-0.5715,3.2458,6
+response surface,full quadratic (21 terms),G2,log time,27,0.9621,0.8358,0.1414,6
+response surface,full quadratic (21 terms),G3,RHD,27,0.8914,0.5293,5.3199,6
+response surface,full quadratic (21 terms),G3,log time,27,0.9487,0.7775,0.1522,6
+response surface,full quadratic (21 terms),G4,RHD,27,0.8261,0.2463,10.7402,6
+response surface,full quadratic (21 terms),G4,log time,27,0.9739,0.8869,0.1317,6
+response surface,full quadratic (21 terms),G5,RHD,27,0.8313,0.2688,4.7029,6
+response surface,full quadratic (21 terms),G5,log time,27,0.9833,0.9278,0.0876,6
+response surface,full quadratic (21 terms),G6,RHD,27,0.9495,0.7812,1.5301,6
+response surface,full quadratic (21 terms),G6,log time,27,0.9812,0.9187,0.1094,6
+response surface,full quadratic (21 terms),S1_20Jobs_Tight,RHD,27,0.7803,0.0478,2.1516,6
+response surface,full quadratic (21 terms),S1_20Jobs_Tight,log time,27,0.9889,0.9521,0.0789,6
+response surface,full quadratic (21 terms),S2_50Jobs_Moderate,RHD,27,0.8912,0.5285,4.266,6
+response surface,full quadratic (21 terms),S2_50Jobs_Moderate,log time,27,0.9645,0.846,0.1354,6
+response surface,full quadratic (21 terms),S3_100Jobs_Loose,RHD,27,0.905,0.5883,3.1896,6
+response surface,full quadratic (21 terms),S3_100Jobs_Loose,log time,27,0.9866,0.9419,0.0879,6
+response surface,full quadratic (21 terms),S4_100Jobs_Tight,RHD,27,0.9208,0.6566,2.4598,6
+response surface,full quadratic (21 terms),S4_100Jobs_Tight,log time,27,0.9808,0.917,0.1063,6
+response surface,full quadratic (21 terms),S5_200Jobs_Moderate,RHD,27,0.9363,0.7238,2.2428,6
+response surface,full quadratic (21 terms),S5_200Jobs_Moderate,log time,27,0.982,0.9218,0.1052,6
+response surface,full quadratic (21 terms),S6_200Jobs_Tight,RHD,27,0.8835,0.4951,2.2831,6
+response surface,full quadratic (21 terms),S6_200Jobs_Tight,log time,27,0.9951,0.9787,0.0561,6

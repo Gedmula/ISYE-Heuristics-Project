@@ -1,0 +1,9 @@
+arm,compared_with,evaluations_per_run,runs,mean_rhd,mean_seconds,delta_rhd,ci_low,ci_high,time_ratio,wilcoxon_p,holm_p_recomputed,instances_better,instances_tie,instances_worse,worst_instance_delta
+reference configuration,,200000,120,14.3076,53.6766,,,,,,,,,,
+opt1_b100,reference configuration,200000,120,12.1952,35.3566,-2.1124,-5.772,1.911,0.6763,0.11,0.659,4,8,0,15.427
+opt2_b100 (chosen),reference configuration,200000,120,12.0556,35.5446,-2.2521,-5.3378,0.3455,0.6765,0.424,0.904,4,8,0,3.0303
+opt3_b100,reference configuration,200000,120,11.4692,40.8932,-2.8384,-6.502,0.7914,0.7599,0.129,0.659,5,6,1,11.157
+opt3_b80,reference configuration,160000,120,12.1493,32.0548,-2.1583,-5.7553,1.3284,0.5944,0.301,0.904,5,6,1,7.0583
+opt3_b60,reference configuration,120000,120,14.0166,22.6886,-0.2911,-4.2415,3.6255,0.4311,1.0,1.0,3,6,3,12.8099
+initial settings,reference configuration,200000,120,11.097,60.4502,-3.2106,-6.7311,-0.0865,1.1305,0.151,0.659,6,6,0,4.4077
+opt2_b100 (chosen),initial settings,200000,120,12.0556,35.5446,0.9585,-0.3154,2.3121,0.5984,0.266,,0,11,1,6.1808

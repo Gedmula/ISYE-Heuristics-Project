@@ -1,0 +1,37 @@
+arm,compared_with,instance,rhd,rhd_compared,delta_rhd,ci_low,ci_high,time_ratio,verdict,source
+opt2_b100,reference configuration,G1,6.1808,4.8397,1.3411,-8.105,14.2901,0.7783,tie,stored per-instance comparison
+opt2_b100,reference configuration,G2,14.0958,11.3523,2.7435,-2.3883,7.4296,0.8345,tie,stored per-instance comparison
+opt2_b100,reference configuration,G3,18.346,17.7634,0.5826,-5.4047,6.5392,0.7306,tie,stored per-instance comparison
+opt2_b100,reference configuration,G4,4.5455,1.5152,3.0303,-3.0303,10.6061,0.5507,tie,stored per-instance comparison
+opt2_b100,reference configuration,G5,16.9679,16.3845,0.5835,-4.2485,5.8746,0.5991,tie,stored per-instance comparison
+opt2_b100,reference configuration,G6,9.7556,14.3346,-4.579,-7.9334,-1.0969,0.5958,better,stored per-instance comparison
+opt2_b100,reference configuration,S1_20Jobs_Tight,2.0538,2.0194,0.0344,-2.3884,2.36,0.8834,tie,stored per-instance comparison
+opt2_b100,reference configuration,S2_50Jobs_Moderate,18.9298,17.9584,0.9714,-4.5332,6.7037,0.596,tie,stored per-instance comparison
+opt2_b100,reference configuration,S3_100Jobs_Loose,12.6368,16.9386,-4.3018,-8.1969,-0.3033,0.6544,better,stored per-instance comparison
+opt2_b100,reference configuration,S4_100Jobs_Tight,19.5569,22.7303,-3.1734,-7.1379,0.5891,0.6145,tie,stored per-instance comparison
+opt2_b100,reference configuration,S5_200Jobs_Moderate,9.6695,22.4675,-12.798,-14.8821,-10.4922,0.7133,better,stored per-instance comparison
+opt2_b100,reference configuration,S6_200Jobs_Tight,11.9283,23.3877,-11.4594,-13.7354,-9.1383,0.6518,better,stored per-instance comparison
+initial settings,reference configuration,G1,0.0,4.8397,-4.8397,-9.8542,-1.1662,1.2005,better,stored per-instance comparison
+initial settings,reference configuration,G2,12.7174,11.3523,1.3651,-4.2344,6.5988,1.0392,tie,stored per-instance comparison
+initial settings,reference configuration,G3,18.978,17.7634,1.2146,-3.7953,6.574,1.3445,tie,stored per-instance comparison
+initial settings,reference configuration,G4,5.9229,1.5152,4.4077,-3.0303,14.7383,1.0695,tie,stored per-instance comparison
+initial settings,reference configuration,G5,17.0143,16.3845,0.6299,-4.5991,6.1076,1.0992,tie,stored per-instance comparison
+initial settings,reference configuration,G6,8.4125,14.3346,-5.9221,-9.299,-2.3906,1.001,better,stored per-instance comparison
+initial settings,reference configuration,S1_20Jobs_Tight,1.6968,2.0194,-0.3226,-2.826,2.109,1.235,tie,stored per-instance comparison
+initial settings,reference configuration,S2_50Jobs_Moderate,22.1717,17.9584,4.2133,-2.1677,10.4794,1.0814,tie,stored per-instance comparison
+initial settings,reference configuration,S3_100Jobs_Loose,9.392,16.9386,-7.5466,-10.2887,-4.5379,1.1074,better,stored per-instance comparison
+initial settings,reference configuration,S4_100Jobs_Tight,17.1012,22.7303,-5.6291,-9.0903,-1.8535,1.0803,better,stored per-instance comparison
+initial settings,reference configuration,S5_200Jobs_Moderate,7.4177,22.4675,-15.0498,-16.7645,-13.0776,1.1623,better,stored per-instance comparison
+initial settings,reference configuration,S6_200Jobs_Tight,12.3396,23.3877,-11.048,-13.9054,-8.062,1.1894,better,stored per-instance comparison
+opt2_b100,initial settings,G1,6.1808,0.0,6.1808,0.0,17.3761,0.6483,tie,recomputed
+opt2_b100,initial settings,G2,14.0958,12.7174,1.3784,-0.7038,4.1555,0.803,tie,recomputed
+opt2_b100,initial settings,G3,18.346,18.978,-0.632,-8.2271,6.1885,0.5434,tie,recomputed
+opt2_b100,initial settings,G4,4.5455,5.9229,-1.3774,-11.8457,7.7135,0.5149,tie,recomputed
+opt2_b100,initial settings,G5,16.9679,17.0143,-0.0464,-6.368,6.2722,0.5451,tie,recomputed
+opt2_b100,initial settings,G6,9.7556,8.4125,1.3431,-0.8482,3.5622,0.5953,tie,recomputed
+opt2_b100,initial settings,S1_20Jobs_Tight,2.0538,1.6968,0.357,-1.6476,2.3798,0.7153,tie,recomputed
+opt2_b100,initial settings,S2_50Jobs_Moderate,18.9298,22.1717,-3.2419,-7.3616,0.8978,0.5512,tie,recomputed
+opt2_b100,initial settings,S3_100Jobs_Loose,12.6368,9.392,3.2448,-0.7774,7.3852,0.5909,tie,recomputed
+opt2_b100,initial settings,S4_100Jobs_Tight,19.5569,17.1012,2.4557,-1.2369,6.1375,0.5688,tie,recomputed
+opt2_b100,initial settings,S5_200Jobs_Moderate,9.6695,7.4177,2.2518,0.5406,3.9336,0.6137,worse,recomputed
+opt2_b100,initial settings,S6_200Jobs_Tight,11.9283,12.3396,-0.4113,-3.0994,2.2924,0.548,tie,recomputed

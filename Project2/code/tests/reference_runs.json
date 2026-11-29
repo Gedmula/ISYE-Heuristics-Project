@@ -1,0 +1,187 @@
+{
+ "source": "Reference runs of TJIT-ABAC with the tuned values and a fixed abandonment limit (limit_factor = 0); the current code must reproduce every run exactly (front, plans, evaluations, cycles)",
+ "runs": [
+  {
+   "instance": "tuning/G1.json",
+   "seed": 1,
+   "budget": 4000,
+   "front": [
+    [
+     49.0,
+     35.0
+    ],
+    [
+     50.0,
+     30.0
+    ],
+    [
+     51.0,
+     25.0
+    ]
+   ],
+   "evals": 4000,
+   "cycles": 86,
+   "plans_sha256": "4b613a5b227853f4770fb35014e60eef42d7e08363d13dad39f26e4e4f085588"
+  },
+  {
+   "instance": "tuning/S2_50Jobs_Moderate.json",
+   "seed": 2,
+   "budget": 4000,
+   "front": [
+    [
+     352.0,
+     197.0
+    ],
+    [
+     356.0,
+     135.0
+    ],
+    [
+     359.0,
+     128.0
+    ],
+    [
+     361.0,
+     117.0
+    ],
+    [
+     365.0,
+     111.0
+    ],
+    [
+     368.0,
+     107.0
+    ]
+   ],
+   "evals": 4000,
+   "cycles": 74,
+   "plans_sha256": "8a9ca1964cb1e6cf7672b129f86bf451b9f894cb04f7e4fdd5ab8a0b58e79c6c"
+  },
+  {
+   "instance": "tuning/S6_200Jobs_Tight.json",
+   "seed": 1,
+   "budget": 3000,
+   "front": [
+    [
+     1184.0,
+     813.0
+    ],
+    [
+     1184.8172412577642,
+     802.0
+    ],
+    [
+     1185.809964356229,
+     798.0
+    ],
+    [
+     1194.0,
+     502.0
+    ],
+    [
+     1195.4915526835373,
+     499.0
+    ],
+    [
+     1204.9378950895716,
+     486.0
+    ],
+    [
+     1205.0,
+     471.0
+    ],
+    [
+     1220.9413510290478,
+     463.9413510290477
+    ],
+    [
+     1222.9413510290478,
+     462.9413510290477
+    ],
+    [
+     1251.0,
+     462.0
+    ],
+    [
+     1259.0,
+     458.0
+    ],
+    [
+     1260.0,
+     457.0
+    ],
+    [
+     1267.0,
+     417.0
+    ]
+   ],
+   "evals": 3000,
+   "cycles": 53,
+   "plans_sha256": "e58d0b796200b77c14ab0bf5c053043018dd519d888a640fc196d097161e53ec"
+  },
+  {
+   "instance": "official/json/10Jobs_Instance1_Tight.json",
+   "seed": 3,
+   "budget": 4000,
+   "front": [
+    [
+     63.0,
+     38.0
+    ],
+    [
+     64.0,
+     30.0
+    ],
+    [
+     64.61003499267312,
+     28.61003499267312
+    ],
+    [
+     67.0,
+     25.0
+    ],
+    [
+     68.0,
+     24.0
+    ],
+    [
+     68.61003499267312,
+     23.0
+    ]
+   ],
+   "evals": 4000,
+   "cycles": 103,
+   "plans_sha256": "708ddaa4c8d72fbbcb477d4eef81057af3ffb80e36c41ea5c899fa66cdca55cb"
+  },
+  {
+   "instance": "official/json/50Jobs_Instance3_Moderate.json",
+   "seed": 1,
+   "budget": 3000,
+   "front": [
+    [
+     251.0,
+     183.0
+    ],
+    [
+     253.0,
+     180.0
+    ],
+    [
+     254.0,
+     175.0
+    ],
+    [
+     257.0,
+     173.0
+    ],
+    [
+     258.0,
+     171.0
+    ]
+   ],
+   "evals": 3000,
+   "cycles": 58,
+   "plans_sha256": "6a71adee5626b3a467c18122c36921333feeb3b2f0aaa027785c67832938ca6f"
+  }
+ ]
+}

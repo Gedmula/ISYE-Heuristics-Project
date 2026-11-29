@@ -1,0 +1,4 @@
+candidate,budget share (coded),onlooker_best_of (coded),p_repack (coded),rp_hi (coded),onlooker_ratio (coded),budget share,onlooker_best_of,p_repack,rp_hi,onlooker_ratio,predicted_mean_rhd,reference_mean_rhd,predicted_time_ratio,instances_predicted_to_match,instances,worst_instance,worst_instance_shortfall,predicted_mean_rhd_as_run,predicted_time_ratio_as_run,instances_predicted_to_match_as_run
+opt1,1.0,-0.5,-1.0,0.5,-1.0,1.0,2,0.2,0.525,0.5,12.0855,17.5523,0.7257,9,12,G2,2.6824,11.7628,0.6903,8
+opt2,1.0,0.5,-1.0,1.0,-1.0,1.0,2,0.2,0.6,0.5,11.2965,17.5523,0.6836,8,12,G4,3.495,10.9438,0.7108,8
+opt3,1.0,-0.5,1.0,0.5,0.5,1.0,2,0.6,0.525,1.25,11.6954,17.5523,0.881,9,12,S2_50Jobs_Moderate,4.5495,11.7638,0.8117,7

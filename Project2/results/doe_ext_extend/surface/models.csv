@@ -1,0 +1,29 @@
+response,term,estimate,ci_lo,ci_hi,p,in_optimisation
+RHD,intercept,18.924876,13.950122,23.899631,1e-06,True
+RHD,SN,0.023956,-0.868561,0.916473,0.955133,False
+RHD,onlooker_ratio,0.492951,0.088946,0.896957,0.020071,True
+RHD,p_repack,-0.560112,-1.309749,0.189525,0.132106,True
+RHD,rp_hi,-0.447351,-1.012312,0.117611,0.112139,True
+RHD,limit_factor,0.100163,-0.797709,0.998034,0.815273,False
+RHD,employed_best_of,0.172802,-0.447124,0.792729,0.561277,False
+RHD,p_rand,0.222798,-0.307801,0.753398,0.384927,False
+RHD,eps_r,0.280548,-0.048511,0.609608,0.089213,True
+RHD,c_extra,-0.229542,-0.840996,0.381912,0.436112,False
+RHD,mem_rho,0.182894,-0.505027,0.870814,0.579315,False
+RHD,eps_r²,-1.322396,-2.80576,0.160968,0.07681,True
+log time,intercept,3.592319,3.407116,3.777521,0.0,True
+log time,SN,-0.00985,-0.018979,-0.00072,0.036253,True
+log time,onlooker_ratio,-0.027607,-0.046372,-0.008841,0.006803,True
+log time,p_repack,0.100947,0.063489,0.138405,3.9e-05,True
+log time,rp_hi,0.032014,0.015649,0.048379,0.000822,True
+log time,limit_factor,0.035699,0.005981,0.065418,0.021746,True
+log time,employed_best_of,-0.080318,-0.095994,-0.064642,0.0,True
+log time,p_rand,0.002084,-0.014944,0.019112,0.797746,True
+log time,eps_r,-0.042473,-0.058401,-0.026545,4.3e-05,True
+log time,c_extra,0.021961,0.005084,0.038838,0.0142,True
+log time,mem_rho,-0.011905,-0.026515,0.002706,0.102933,True
+log time,employed_best_of²,0.107489,0.074213,0.140764,5e-06,True
+log time,p_repack × mem_rho,-0.036762,-0.049236,-0.024288,1.5e-05,True
+log time,onlooker_ratio × rp_hi,-0.021767,-0.031734,-0.011801,0.000311,True
+log time,onlooker_ratio²,0.045824,0.003934,0.087714,0.034074,True
+log time,mem_rho²,-0.044519,-0.08865,-0.000388,0.048257,True

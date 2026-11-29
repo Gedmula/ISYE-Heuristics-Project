@@ -1,0 +1,19 @@
+factor,meaning,low,centre,high,initial,rhd_effect,rhd_ci_low,rhd_ci_high,rhd_p,rhd_significant,instances_high_better,instances,time_ratio,time_ratio_ci_low,time_ratio_ci_high,time_p,time_significant,rsm_decision
+budget share,share of the stage's evaluation budget given to the run (not an ABACParams field),0.5,0.75,1.0,1.0,-4.4291,-5.6889,-3.1694,8.95e-06,True,12,12,2.1054,2.0418,2.1709,1.21e-14,True,varied: time budget
+rp_hi,largest share of the jobs a repack rebuilds,0.3,0.45,0.6,0.45,-1.5824,-2.563,-0.6018,0.00454,True,10,12,1.0742,1.0463,1.1029,9.22e-05,True,varied: quality/time trade-off
+p_rand,probability that a scout builds a fresh randomised plan,0.1,0.2,0.4,0.2,0.8328,0.1945,1.4711,0.0152,True,2,12,1.0674,1.0397,1.0959,0.000201,True,fixed for stage 2 at better-quality level 0.1
+onlooker_best_of,candidates an onlooker bee may evaluate from one list,1,2,3,2,1.3092,0.2939,2.3245,0.0161,True,3,12,0.6717,0.6524,0.6916,6.57e-12,True,varied: quality/time trade-off
+SN,food sources = employed bees per cycle (split over 3 hives),15,24,33,24,1.014,0.2127,1.8153,0.0177,True,1,12,1.0349,1.0073,1.0634,0.0176,True,fixed for stage 2 at better-quality level 15
+p_repack,probability that a makespan-end employed bee does a learned repack,0.2,0.4,0.6,0.4,-1.4125,-2.5921,-0.2328,0.0232,True,9,12,1.1464,1.0947,1.2005,4.32e-05,True,varied: quality/time trade-off
+seen-plan memory,"never evaluate the same plan twice (switch; always on in TJIT-ABAC, not an ABACParams field)",False,,True,True,-2.8009,-5.1629,-0.4389,0.0243,True,10,12,1.1248,1.0919,1.1587,2.89e-06,True,fixed for stage 2 at better-quality level True
+onlooker_ratio,onlooker bees per cycle as a multiple of SN,0.5,1.0,1.5,1.0,1.2951,0.1636,2.4266,0.0285,True,4,12,0.9337,0.8986,0.9701,0.00229,True,varied: quality/time trade-off
+mating_every,cycles between mating flights,5,10,20,5,1.0856,0.1343,2.0369,0.0289,True,4,12,0.9924,0.9649,1.0207,0.561,False,fixed for stage 2 at better-quality level 5
+limit_trials,abandonment limit: failed trials before a source is scouted,10,20,40,20,-1.8774,-3.6808,-0.0741,0.0427,True,8,12,0.8785,0.8338,0.9256,0.000199,True,fixed for stage 2 at better-quality level 40
+Lc,candidate moves a bee builds per list,4,6,8,6,-1.359,-2.8457,0.1277,0.0694,False,10,12,1.294,1.2478,1.342,7.63e-09,True,fixed for stage 2 at faster level 4 (no quality effect)
+N_s,candidates scored exactly per repack rebuild step,1,2,3,2,1.7971,-0.1978,3.792,0.0729,False,4,12,0.9806,0.953,1.0091,0.16,False,kept at the initial value (no clear effect)
+eps_r,share of random moves in a candidate list,0.05,0.15,0.25,0.15,0.759,-0.1346,1.6526,0.0884,False,4,12,0.9707,0.9516,0.9903,0.00733,True,fixed for stage 2 at faster level 0.25 (no quality effect)
+employed_best_of,candidates an employed bee may evaluate from one list,1,2,3,1,0.7644,-0.1502,1.679,0.093,False,3,12,0.7804,0.7615,0.7997,1.63e-10,True,fixed for stage 2 at faster level 3 (no quality effect)
+p_tgt,share of makespan-directed draws given to the targeted moves,0.15,0.3,0.45,0.3,-0.4432,-1.2199,0.3335,0.235,False,7,12,1.0337,1.007,1.0612,0.0178,True,fixed for stage 2 at faster level 0.15 (no quality effect)
+sample_tries,scale of the random tries of the swap/relocation samplers,0.5,1.0,1.5,1.0,-0.1491,-0.6635,0.3652,0.536,False,7,12,1.0059,0.9758,1.0369,0.679,False,kept at the initial value (no clear effect)
+p_queen_end,probability of a queen block transplant at the end of the run,0.5,0.7,0.9,0.7,0.2142,-0.6306,1.059,0.588,False,5,12,0.9885,0.9669,1.0106,0.273,False,kept at the initial value (no clear effect)
+mem_rho,evaporation rate of the co-batching memory,0.1,0.2,0.3,0.2,0.1331,-0.4129,0.6791,0.602,False,5,12,0.9569,0.9267,0.988,0.0115,True,fixed for stage 2 at faster level 0.3 (no quality effect)

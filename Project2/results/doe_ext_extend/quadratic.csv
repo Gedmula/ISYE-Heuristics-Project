@@ -1,0 +1,11 @@
+factor,quadratic,lo,hi,p,meaning
+SN,-0.183931,-1.26186,0.893998,0.721159,positive: the tuned level is a minimum along this factor (moving either way is worse)
+onlooker_ratio,-0.385226,-1.413453,0.643001,0.437013,positive: the tuned level is a minimum along this factor (moving either way is worse)
+p_repack,0.169991,-0.769444,1.109425,0.705144,positive: the tuned level is a minimum along this factor (moving either way is worse)
+rp_hi,0.213132,-0.890064,1.316328,0.68632,positive: the tuned level is a minimum along this factor (moving either way is worse)
+limit_factor,0.117719,-1.113697,1.349135,0.841281,positive: the tuned level is a minimum along this factor (moving either way is worse)
+employed_best_of,0.613791,-0.610765,1.838347,0.302252,positive: the tuned level is a minimum along this factor (moving either way is worse)
+p_rand,-0.544164,-2.587445,1.499116,0.578674,positive: the tuned level is a minimum along this factor (moving either way is worse)
+eps_r,-1.322396,-2.80576,0.160968,0.07681,positive: the tuned level is a minimum along this factor (moving either way is worse)
+c_extra,0.112661,-1.396401,1.621724,0.875692,positive: the tuned level is a minimum along this factor (moving either way is worse)
+mem_rho,-0.376142,-2.463822,1.711538,0.706346,positive: the tuned level is a minimum along this factor (moving either way is worse)

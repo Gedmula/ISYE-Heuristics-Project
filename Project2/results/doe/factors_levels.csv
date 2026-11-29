@@ -1,0 +1,38 @@
+stage,factor,meaning,low,centre,high,coding,initial,role
+1 screening,budget share,share of the stage's evaluation budget given to the run (not an ABACParams field),0.5,0.75,1.0,"-1 / 0 / +1, piecewise linear between low-centre and centre-high",1.0,varied
+1 screening,SN,food sources = employed bees per cycle (split over 3 hives),15,24,33,"-1 / 0 / +1, piecewise linear between low-centre and centre-high",24,varied
+1 screening,onlooker_ratio,onlooker bees per cycle as a multiple of SN,0.5,1.0,1.5,"-1 / 0 / +1, piecewise linear between low-centre and centre-high",1.0,varied
+1 screening,limit_trials,abandonment limit: failed trials before a source is scouted,10,20,40,"-1 / 0 / +1, piecewise linear between low-centre and centre-high",20,varied
+1 screening,Lc,candidate moves a bee builds per list,4,6,8,"-1 / 0 / +1, piecewise linear between low-centre and centre-high",6,varied
+1 screening,employed_best_of,candidates an employed bee may evaluate from one list,1,2,3,"-1 / 0 / +1, piecewise linear between low-centre and centre-high",1,varied
+1 screening,onlooker_best_of,candidates an onlooker bee may evaluate from one list,1,2,3,"-1 / 0 / +1, piecewise linear between low-centre and centre-high",2,varied
+1 screening,sample_tries,scale of the random tries of the swap/relocation samplers,0.5,1.0,1.5,"-1 / 0 / +1, piecewise linear between low-centre and centre-high",1.0,varied
+1 screening,eps_r,share of random moves in a candidate list,0.05,0.15,0.25,"-1 / 0 / +1, piecewise linear between low-centre and centre-high",0.15,varied
+1 screening,p_queen_end,probability of a queen block transplant at the end of the run,0.5,0.7,0.9,"-1 / 0 / +1, piecewise linear between low-centre and centre-high",0.7,varied
+1 screening,mating_every,cycles between mating flights,5,10,20,"-1 / 0 / +1, piecewise linear between low-centre and centre-high",5,varied
+1 screening,p_rand,probability that a scout builds a fresh randomised plan,0.1,0.2,0.4,"-1 / 0 / +1, piecewise linear between low-centre and centre-high",0.2,varied
+1 screening,p_tgt,share of makespan-directed draws given to the targeted moves,0.15,0.3,0.45,"-1 / 0 / +1, piecewise linear between low-centre and centre-high",0.3,varied
+1 screening,p_repack,probability that a makespan-end employed bee does a learned repack,0.2,0.4,0.6,"-1 / 0 / +1, piecewise linear between low-centre and centre-high",0.4,varied
+1 screening,rp_hi,largest share of the jobs a repack rebuilds,0.3,0.45,0.6,"-1 / 0 / +1, piecewise linear between low-centre and centre-high",0.45,varied
+1 screening,N_s,candidates scored exactly per repack rebuild step,1,2,3,"-1 / 0 / +1, piecewise linear between low-centre and centre-high",2,varied
+1 screening,mem_rho,evaporation rate of the co-batching memory,0.1,0.2,0.3,"-1 / 0 / +1, piecewise linear between low-centre and centre-high",0.2,varied
+1 screening,seen-plan memory,"never evaluate the same plan twice (switch; always on in TJIT-ABAC, not an ABACParams field)",False,,True,"two-level: -1 = off, +1 = on",True,varied
+2 response surface,budget share,share of the stage's evaluation budget given to the run (not an ABACParams field),0.5,0.75,1,-1 / 0 / +1 (face-centred: axial points at +-1),1.0,varied
+2 response surface,onlooker_best_of,candidates an onlooker bee may evaluate from one list,1,2,3,-1 / 0 / +1 (face-centred: axial points at +-1),2,varied
+2 response surface,p_repack,probability that a makespan-end employed bee does a learned repack,0.2,0.4,0.6,-1 / 0 / +1 (face-centred: axial points at +-1),0.4,varied
+2 response surface,rp_hi,largest share of the jobs a repack rebuilds,0.3,0.45,0.6,-1 / 0 / +1 (face-centred: axial points at +-1),0.45,varied
+2 response surface,onlooker_ratio,onlooker bees per cycle as a multiple of SN,0.5,1.0,1.5,-1 / 0 / +1 (face-centred: axial points at +-1),1.0,varied
+2 response surface,SN,food sources = employed bees per cycle (split over 3 hives),,15,,fixed,24,fixed at better-quality level 15
+2 response surface,limit_trials,abandonment limit: failed trials before a source is scouted,,40,,fixed,20,fixed at better-quality level 40
+2 response surface,Lc,candidate moves a bee builds per list,,4,,fixed,6,fixed at faster level 4 (no quality effect)
+2 response surface,employed_best_of,candidates an employed bee may evaluate from one list,,3,,fixed,1,fixed at faster level 3 (no quality effect)
+2 response surface,eps_r,share of random moves in a candidate list,,0.25,,fixed,0.15,fixed at faster level 0.25 (no quality effect)
+2 response surface,mating_every,cycles between mating flights,,5,,fixed,5,fixed at better-quality level 5
+2 response surface,p_rand,probability that a scout builds a fresh randomised plan,,0.1,,fixed,0.2,fixed at better-quality level 0.1
+2 response surface,p_tgt,share of makespan-directed draws given to the targeted moves,,0.15,,fixed,0.3,fixed at faster level 0.15 (no quality effect)
+2 response surface,mem_rho,evaporation rate of the co-batching memory,,0.3,,fixed,0.2,fixed at faster level 0.3 (no quality effect)
+2 response surface,seen-plan memory,"never evaluate the same plan twice (switch; always on in TJIT-ABAC, not an ABACParams field)",,True,,fixed,True,fixed at better-quality level True
+2 response surface,sample_tries,scale of the random tries of the swap/relocation samplers,,1.0,,fixed,1.0,kept at the initial value (no clear effect)
+2 response surface,p_queen_end,probability of a queen block transplant at the end of the run,,0.7,,fixed,0.7,kept at the initial value (no clear effect)
+2 response surface,N_s,candidates scored exactly per repack rebuild step,,2,,fixed,2,kept at the initial value (no clear effect)
+4 verification,budget share,share of the stage's evaluation budget given to the run (not an ABACParams field),0.6,0.8,1.0,"three levels per candidate (60 / 80 / 100 % of 100,000)",1.0,varied

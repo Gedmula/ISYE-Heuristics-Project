@@ -1,0 +1,19 @@
+parameter,meaning,initial,tuned,changed,decided_by
+SN,food sources = employed bees per cycle (split over 3 hives),24,15,True,"1 screening: quality effect (low better), fixed at 15"
+onlooker_ratio,onlooker bees per cycle as a multiple of SN,1.0,0.5,True,2-3 response surface + optimisation: 0.5 (coded -1) in candidates opt1 and opt2
+limit_trials,abandonment limit: failed trials before a source is scouted,20,40,True,"1 screening: quality effect (high better), fixed at 40"
+Lc,candidate moves a bee builds per list,6,4,True,"1 screening: time effect only (low faster), fixed at 4"
+employed_best_of,candidates an employed bee may evaluate from one list,1,3,True,"1 screening: time effect only (high faster), fixed at 3"
+eps_r,share of random moves in a candidate list,0.15,0.25,True,"1 screening: time effect only (high faster), fixed at 0.25"
+p_rand,probability that a scout builds a fresh randomised plan,0.2,0.1,True,"1 screening: quality effect (low better), fixed at 0.1"
+p_tgt,share of makespan-directed draws given to the targeted moves,0.3,0.15,True,"1 screening: time effect only (low faster), fixed at 0.15"
+p_repack,probability that a makespan-end employed bee does a learned repack,0.4,0.2,True,2-3 response surface + optimisation: 0.2 (coded -1) in opt1 and opt2
+rp_hi,largest share of the jobs a repack rebuilds,0.45,0.6,True,2-3 response surface + optimisation (opt2: coded +1 = 0.6); 5 selection after confirmation: opt2 (0.6) over opt1 (0.525)
+mem_rho,evaporation rate of the co-batching memory,0.2,0.3,True,"1 screening: time effect only (high faster), fixed at 0.3"
+budget share,share of the stage's evaluation budget given to the run (not an ABACParams field),1.0,1.0,False,"2-4 response surface, optimisation, verification: 100 % (the 60 % and 80 % budgets had more instances worse than the reference configuration)"
+onlooker_best_of,candidates an onlooker bee may evaluate from one list,2,2,False,2-3 response surface + optimisation: coded -0.5 / +0.5 decode to 2 = initial value
+sample_tries,scale of the random tries of the swap/relocation samplers,1.0,1.0,False,"1 screening: no clear effect, kept at the initial value"
+p_queen_end,probability of a queen block transplant at the end of the run,0.7,0.7,False,"1 screening: no clear effect, kept at the initial value"
+mating_every,cycles between mating flights,5,5,False,"1 screening: quality effect (low better), fixed at 5 = initial value"
+N_s,candidates scored exactly per repack rebuild step,2,2,False,"1 screening: no clear effect, kept at the initial value"
+seen-plan memory,"never evaluate the same plan twice (switch; always on in TJIT-ABAC, not an ABACParams field)",True,True,False,"1 screening: quality effect (on better), kept on = initial value"

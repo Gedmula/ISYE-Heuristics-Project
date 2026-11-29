@@ -1,0 +1,40 @@
+{
+ "candidates": {
+  "cand_quality": {
+   "onlooker_ratio": 0.25
+  },
+  "cand_both": {
+   "SN": 20,
+   "p_repack": 0.1,
+   "rp_hi": 0.45,
+   "limit_factor": 1.0,
+   "employed_best_of": 4,
+   "eps_r": 0.35,
+   "c_extra": 0.05,
+   "onlooker_ratio": 0.25
+  },
+  "best_point_D11": {
+   "SN": 10,
+   "onlooker_ratio": 0.25,
+   "p_repack": 0.3,
+   "rp_hi": 0.75,
+   "limit_factor": 3.0,
+   "employed_best_of": 2,
+   "p_rand": 0.05,
+   "eps_r": 0.15,
+   "c_extra": 0.25,
+   "mem_rho": 0.2
+  }
+ },
+ "notes": [
+  "SN: high level saves time (0.98x) with no significant RHD effect",
+  "onlooker_ratio: low level (0.25) improves RHD by 0.99 (p 0.0201), at 1.06x the time",
+  "p_repack: low level saves time (0.82x) with no significant RHD effect",
+  "rp_hi: low level saves time (0.94x) with no significant RHD effect",
+  "limit_factor: low level saves time (0.93x) with no significant RHD effect",
+  "employed_best_of: high level saves time (0.85x) with no significant RHD effect",
+  "eps_r: high level saves time (0.92x) with no significant RHD effect",
+  "c_extra: low level saves time (0.96x) with no significant RHD effect"
+ ],
+ "centre_seed_sd": 7.945124252454634
+}

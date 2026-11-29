@@ -1,0 +1,111 @@
+response,term,kind,estimate,ci_lo,ci_hi,p
+RHD,eps_r²,quadratic,-1.322396,-2.80576,0.160968,0.07681
+RHD,limit_factor × p_rand,interaction,0.35737,-0.130999,0.845738,0.139674
+RHD,p_repack × p_rand,interaction,0.423095,-0.205075,1.051266,0.171639
+RHD,limit_factor × mem_rho,interaction,0.434641,-0.223339,1.092621,0.179527
+RHD,SN × onlooker_ratio,interaction,-0.34161,-0.865706,0.182485,0.185022
+RHD,SN × p_rand,interaction,0.336445,-0.215927,0.888817,0.213809
+RHD,onlooker_ratio × p_rand,interaction,-0.268252,-0.730547,0.194042,0.235176
+RHD,onlooker_ratio × limit_factor,interaction,-0.275239,-0.752464,0.201986,0.23789
+RHD,onlooker_ratio × employed_best_of,interaction,0.33416,-0.258084,0.926403,0.247763
+RHD,SN × rp_hi,interaction,0.288471,-0.232263,0.809205,0.256083
+RHD,employed_best_of × c_extra,interaction,0.272336,-0.249907,0.794579,0.283854
+RHD,rp_hi × c_extra,interaction,-0.233531,-0.689639,0.222577,0.292353
+RHD,employed_best_of × mem_rho,interaction,-0.247156,-0.73092,0.236607,0.293357
+RHD,employed_best_of²,quadratic,0.613791,-0.610765,1.838347,0.302252
+RHD,eps_r × mem_rho,interaction,0.164644,-0.170599,0.499887,0.311771
+RHD,employed_best_of × eps_r,interaction,-0.286007,-0.906596,0.334583,0.341529
+RHD,limit_factor × c_extra,interaction,-0.306098,-0.996253,0.384058,0.359465
+RHD,c_extra × mem_rho,interaction,-0.294285,-0.961972,0.373402,0.362387
+RHD,rp_hi × mem_rho,interaction,0.262924,-0.36284,0.888687,0.384635
+RHD,onlooker_ratio × c_extra,interaction,0.234838,-0.350599,0.820275,0.406004
+RHD,p_repack × rp_hi,interaction,0.267657,-0.401024,0.936337,0.406984
+RHD,onlooker_ratio²,quadratic,-0.385226,-1.413453,0.643001,0.437013
+RHD,p_repack × employed_best_of,interaction,-0.138213,-0.556923,0.280498,0.492476
+RHD,SN × c_extra,interaction,0.213268,-0.452444,0.878979,0.505123
+RHD,SN × p_repack,interaction,0.180381,-0.392618,0.753381,0.512431
+RHD,rp_hi × limit_factor,interaction,0.147256,-0.337467,0.631979,0.527082
+RHD,SN × employed_best_of,interaction,-0.222192,-0.966081,0.521696,0.533953
+RHD,eps_r × c_extra,interaction,0.126675,-0.334881,0.58823,0.567257
+RHD,p_rand²,quadratic,-0.544164,-2.587445,1.499116,0.578674
+RHD,onlooker_ratio × rp_hi,interaction,0.187234,-0.55612,0.930589,0.599235
+RHD,onlooker_ratio × mem_rho,interaction,-0.102561,-0.552532,0.34741,0.634116
+RHD,onlooker_ratio × eps_r,interaction,-0.167445,-0.933963,0.599074,0.648182
+RHD,limit_factor × eps_r,interaction,-0.138141,-0.806741,0.530458,0.665938
+RHD,employed_best_of × p_rand,interaction,-0.126912,-0.744737,0.490914,0.667745
+RHD,rp_hi²,quadratic,0.213132,-0.890064,1.316328,0.68632
+RHD,onlooker_ratio × p_repack,interaction,-0.113179,-0.701695,0.475337,0.68767
+RHD,p_rand × c_extra,interaction,-0.109413,-0.680982,0.462156,0.689028
+RHD,p_repack²,quadratic,0.169991,-0.769444,1.109425,0.705144
+RHD,mem_rho²,quadratic,-0.376142,-2.463822,1.711538,0.706346
+RHD,rp_hi × eps_r,interaction,0.080036,-0.381625,0.541697,0.716905
+RHD,SN²,quadratic,-0.183931,-1.26186,0.893998,0.721159
+RHD,p_repack × mem_rho,interaction,0.066469,-0.355821,0.48876,0.741899
+RHD,rp_hi × employed_best_of,interaction,-0.08748,-0.661002,0.486043,0.749587
+RHD,SN × eps_r,interaction,-0.068248,-0.611222,0.474726,0.792419
+RHD,SN × mem_rho,interaction,0.101195,-0.726103,0.928493,0.797855
+RHD,p_repack × c_extra,interaction,-0.05317,-0.518831,0.41249,0.811013
+RHD,limit_factor²,quadratic,0.117719,-1.113697,1.349135,0.841281
+RHD,c_extra²,quadratic,0.112661,-1.396401,1.621724,0.875692
+RHD,rp_hi × p_rand,interaction,-0.037955,-0.653008,0.577097,0.897102
+RHD,limit_factor × employed_best_of,interaction,0.027334,-0.426745,0.481414,0.89961
+RHD,SN × limit_factor,interaction,-0.020833,-0.513974,0.472309,0.929445
+RHD,p_repack × eps_r,interaction,0.010935,-0.385785,0.407655,0.953925
+RHD,p_rand × eps_r,interaction,0.0168,-0.611551,0.64515,0.955308
+RHD,p_repack × limit_factor,interaction,-0.023051,-1.004057,0.957956,0.960717
+RHD,p_rand × mem_rho,interaction,0.004965,-0.504137,0.514068,0.983689
+log time,employed_best_of²,quadratic,0.063464,0.036403,0.090526,0.000159
+log time,limit_factor × eps_r,interaction,-0.028565,-0.040759,-0.016372,0.00016
+log time,SN²,quadratic,0.070926,0.038406,0.103447,0.000315
+log time,p_repack × mem_rho,interaction,-0.021431,-0.032694,-0.010167,0.001036
+log time,limit_factor²,quadratic,0.06792,0.031175,0.104665,0.001311
+log time,eps_r × c_extra,interaction,-0.022805,-0.035613,-0.009996,0.001762
+log time,p_repack × employed_best_of,interaction,-0.019653,-0.030703,-0.008603,0.001776
+log time,rp_hi²,quadratic,0.066717,0.029027,0.104408,0.001842
+log time,rp_hi × p_rand,interaction,-0.018956,-0.030071,-0.00784,0.002444
+log time,onlooker_ratio × mem_rho,interaction,0.016823,0.005552,0.028095,0.006197
+log time,limit_factor × p_rand,interaction,-0.012016,-0.02012,-0.003912,0.006468
+log time,SN × mem_rho,interaction,0.012788,0.003593,0.021983,0.009646
+log time,c_extra²,quadratic,0.050113,0.012863,0.087363,0.011744
+log time,eps_r²,quadratic,0.042827,0.007816,0.077838,0.019809
+log time,onlooker_ratio × limit_factor,interaction,-0.015152,-0.028357,-0.001947,0.027266
+log time,rp_hi × mem_rho,interaction,-0.013066,-0.024692,-0.00144,0.030086
+log time,onlooker_ratio × p_rand,interaction,-0.013026,-0.024653,-0.0014,0.030526
+log time,SN × rp_hi,interaction,-0.017036,-0.032324,-0.001747,0.031319
+log time,p_rand × c_extra,interaction,-0.013018,-0.026176,0.000139,0.052174
+log time,employed_best_of × p_rand,interaction,0.019356,-0.000443,0.039155,0.054696
+log time,employed_best_of × c_extra,interaction,-0.012991,-0.026299,0.000318,0.05503
+log time,SN × c_extra,interaction,0.017317,-0.000654,0.035288,0.057852
+log time,onlooker_ratio²,quadratic,0.033239,-0.002292,0.06877,0.064662
+log time,p_repack × rp_hi,interaction,0.013597,-0.002517,0.029711,0.092255
+log time,p_rand²,quadratic,0.025802,-0.005339,0.056943,0.097729
+log time,SN × p_rand,interaction,0.011168,-0.002446,0.024782,0.100809
+log time,SN × p_repack,interaction,-0.009948,-0.022492,0.002595,0.111605
+log time,c_extra × mem_rho,interaction,-0.012033,-0.027945,0.003879,0.127836
+log time,p_repack × eps_r,interaction,-0.009575,-0.022426,0.003275,0.13309
+log time,onlooker_ratio × rp_hi,interaction,-0.006567,-0.015999,0.002866,0.158555
+log time,p_rand × eps_r,interaction,0.008974,-0.004082,0.022031,0.163542
+log time,employed_best_of × mem_rho,interaction,-0.008267,-0.020844,0.00431,0.181572
+log time,limit_factor × employed_best_of,interaction,-0.007977,-0.020182,0.004228,0.183881
+log time,onlooker_ratio × employed_best_of,interaction,0.005978,-0.004539,0.016495,0.244418
+log time,onlooker_ratio × c_extra,interaction,-0.007485,-0.021408,0.006437,0.269777
+log time,limit_factor × c_extra,interaction,0.006721,-0.007442,0.020884,0.327829
+log time,p_repack × c_extra,interaction,0.004896,-0.005643,0.015436,0.337762
+log time,SN × onlooker_ratio,interaction,0.005805,-0.006735,0.018344,0.339466
+log time,rp_hi × limit_factor,interaction,-0.005447,-0.019593,0.008699,0.424623
+log time,SN × limit_factor,interaction,-0.004058,-0.016173,0.008058,0.486288
+log time,employed_best_of × eps_r,interaction,-0.002864,-0.011597,0.005869,0.495245
+log time,rp_hi × c_extra,interaction,-0.004222,-0.017351,0.008907,0.503538
+log time,rp_hi × employed_best_of,interaction,-0.004657,-0.019668,0.010354,0.518492
+log time,mem_rho²,quadratic,0.009138,-0.024556,0.042832,0.57181
+log time,limit_factor × mem_rho,interaction,0.004279,-0.012078,0.020636,0.585358
+log time,p_repack × p_rand,interaction,-0.003542,-0.017473,0.01039,0.595892
+log time,onlooker_ratio × eps_r,interaction,-0.00328,-0.016496,0.009936,0.604547
+log time,SN × employed_best_of,interaction,0.004459,-0.014435,0.023353,0.622275
+log time,eps_r × mem_rho,interaction,0.003164,-0.011665,0.017993,0.655793
+log time,p_repack × limit_factor,interaction,-0.002867,-0.017524,0.011789,0.682591
+log time,p_rand × mem_rho,interaction,-0.002362,-0.014491,0.009767,0.683983
+log time,onlooker_ratio × p_repack,interaction,-0.00374,-0.022993,0.015513,0.684674
+log time,SN × eps_r,interaction,0.00181,-0.010435,0.014056,0.756992
+log time,p_repack²,quadratic,0.004599,-0.027638,0.036835,0.765261
+log time,rp_hi × eps_r,interaction,0.000372,-0.013658,0.014401,0.955726
