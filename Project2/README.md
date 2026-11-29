@@ -47,11 +47,12 @@ Project2/
     Algorithm_Design.md                every component, equation and tuned value (links to the code)
   results/
     limit2n/              the official batch: run log (runs.jsonl, every run's front and plans), summary tables, figures
-    vs_tjit_ma_and_pso/   TJIT-ABAC against TJIT-MA and the PSO benchmark: tables per class and instance, 6 figures
+    comparison/           TJIT-ABAC against TJIT-MA and against the PSO benchmark: summary.md, tables per class,
+                          instance and run, figures (also one per instance)
     doe/                  the five-stage designed experiment: design tables, fitted models, response surfaces, notes
     doe_ext/              the batch at the DOE-extension setting: run log (runs.jsonl) and vs_limit2n/ (its comparison)
     doe_ext_extend/       stage 6 of the DOE extension: run log, effects, response surfaces, desirability
-  presentation/           slides (see below)
+  presentation/           the 15-minute talk (see below)
 ```
 
 ## Install
@@ -140,8 +141,19 @@ so times are not compared across the two groups.
   against 29.6 s, about 2.2 times; the two were timed on different machines, so this is a rough guide).
 - **Against the untuned hybrid:** -5.12 points (better at 50 jobs and up, level below).
 
-RHD depends on the reference front it is measured against, so absolute values differ between documents that use different
-references. The comparisons between algorithms here are paired and use one common reference.
+### TJIT-ABAC against TJIT-MA, and against the PSO benchmark
+
+`results/comparison/abac_vs_tjit_ma/` (summary in `summary.md`) compares the two algorithms alone: the reference front of each
+instance is the non-dominated union of every run of the two algorithms and the PSO benchmark's points. Mean RHD over the 147
+instances is **5.02 for TJIT-ABAC against 16.36 for TJIT-MA**. By size (TJIT-ABAC against TJIT-MA): 0.32 and 0.44 at 10 jobs,
+2.33 and 2.47 at 20, 4.68 and 6.92 at 50, 7.19 and 20.89 at 100, 10.33 and 49.71 at 200. The paired difference over the
+instances is −11.34 points (95 % interval ±2.72): TJIT-ABAC is better on 103 instances and worse on 19 (Wilcoxon p = 3·10⁻¹⁶),
+and better on every 100- and 200-job instance. `results/comparison/abac_vs_pso/` measures TJIT-ABAC against the PSO benchmark
+alone (`summary.md` there), where 99 % of TJIT-ABAC's runs weakly dominate the PSO's best front.
+
+RHD depends on the reference front it is measured against, so the values of the tables above (reference: the four batches of
+`results/limit2n/`) and of `results/comparison/` (reference: TJIT-ABAC, TJIT-MA and the PSO) differ; compare algorithms within
+one table.
 
 ## How it was tuned
 
@@ -198,7 +210,16 @@ The frozen defaults and the official batch stand.
 
 ## Presentation
 
-The slides for the project are in `presentation/`.
+The 15-minute talk is in `presentation/`:
+
+- `TJIT-ABAC_Presentation_15min.pptx`: 22 slides with animations, including a 91-second animation of a complete run on a
+  10-job instance (`10Jobs_Instance6_Moderate`, seed 4102, 200,000 evaluations), with the learned repacks and the pheromone
+  memory shown as they happen. Play it in PowerPoint (the video is embedded; click it to play).
+- `TJIT-ABAC_Presentation_15min_sequential.pdf`: the same slides as one page per click, as the overlays of a beamer deck.
+- `TJIT-ABAC_Presentation_15min_Notes.docx`: what to say on each slide and what each click brings up.
+
+The talk goes from the problem and the idea (the cast of the colony, one cycle) through each role with its equation (hives and
+queens, employed bee, onlooker bee, scout bee, pheromone memory, the ant) to a complete run, the tuning and the results.
 
 ## Notes on the documents
 
