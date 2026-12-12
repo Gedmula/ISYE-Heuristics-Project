@@ -1,0 +1,9 @@
+Metric,PSO,Reference front,Best goal,Best method
+NNDS (no. of solutions),4.0,4,Higher,
+MID (mean ideal distance),7.4515,7.0923,Lower,
+Spacing (S),0.6869,0.5774,Lower,
+Max spread (MS),11.7275,11.6619,Higher,
+Hypervolume (normalised),0.6989,0.7878,Higher,
+"RHD (%, vs reference front)",11.2835,0.0,Lower,
+Rec (reference points recovered),0.7,1.0,Higher,
+* Spacing is 0 by construction for a front of 1-2 points (every run of the method); such fronts are left out of the Spacing comparison.,,,,

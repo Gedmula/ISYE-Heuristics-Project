@@ -133,6 +133,17 @@ With `BENCHMARK = True` (default, in `tjitma/config.py`) every run on the offici
 * **Not compared (listed on the console):** instances without benchmark data (the workbooks hold no 200-job results, nor any non-official instance) and the 12 instances where the benchmark found no feasible solution (the ten 100-job Tight instances, `50Jobs_Instance1_Tight`, `50Jobs_Instance6_Tight`); for the latter we report that our plans are feasible.
 * Needs `openpyxl`; `BENCHMARK = False` switches it off.
 
+### Front-quality metrics: `compare.py`
+
+`python compare.py` compares the methods' fronts on the official instances with the usual multi-objective metrics (`common/metrics.py`, Algorithm_Design.md Eqs. 46–50): NNDS, MID (mean ideal distance), Spacing, MS (maximum spread), hypervolume, RHD and Rec (share of the reference front's points recovered). The methods are TJIT-MA (every seed in `runs/tjitma/iise/`), the PSO (one run = one replication: the union of its 5 weight runs) and, when `ABAC_RUNS` points to a TJIT-ABAC `runs.jsonl`, TJIT-ABAC. Settings are at the top of the script.
+
+* Per instance, every front is measured against one context: the reference front (non-dominated union of all methods' points), its ideal point, and a nadir over all fronts. MID, Spacing and MS are given in objective units, as in the usual comparison tables (comparable within an instance), and normalised by the instance's box (`_norm`, comparable across sizes). Adding a method moves the reference front, and with it RHD, Rec and MID.
+* SNS (the SD of the points' distances to the ideal point) is left out: it has no fixed better direction (a scattered, poorly converged front scores high, a wide front curving round the ideal point scores low) and says little on fronts of 2–3 points; MS covers the front's extent.
+* Spacing is 0 by construction for a front of 1–2 points, which would reward tiny fronts. Such fronts are left out of the Spacing means and tests, and printed as `0.0000*`.
+* A method's value on an instance is the mean over its runs. The tests compare methods on the instances all of them have data for (105 with the PSO: it has no 200-job results and no feasible front on 12 instances).
+
+Output in `runs/comparison/iise/`: `instances/<Class>/<n>Jobs/<instance>.csv` (one table per instance: one row per metric, one column per method and the reference front, the goal and the best method), `by_run.csv`, `by_instance.csv` (mean and SD over the runs), `by_class.csv`, `tests.csv` (per size and overall: instances won/tied/lost and a Wilcoxon signed-rank test per metric, Holm-adjusted), `summary.md` and `fig_metrics_by_size.png`.
+
 ## Exact Pareto fronts (MILP)
 
 ```bash

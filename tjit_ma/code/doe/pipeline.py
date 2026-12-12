@@ -211,7 +211,7 @@ def reference(quick, inst_name, inst_path, all_results):
 
 
 def front_metrics(front, ref, ideal, nadir):
-    """Eqs. 45-51 (MID/SNS/spacing/MS on normalised objectives)."""
+    """Eqs. 45-50 (MID/spacing/MS on normalised objectives)."""
     from common.pareto import hypervolume, nondominated
     front = nondominated([tuple(p) for p in front])
     hv_ref = hypervolume(ref, ideal, nadir)
@@ -221,7 +221,6 @@ def front_metrics(front, ref, ideal, nadir):
     D = [math.hypot(x, y) for x, y in nf]
     N = len(nf)
     mid = sum(D) / N
-    sns = math.sqrt(sum((d - mid) ** 2 for d in D) / (N - 1)) if N > 1 else 0.0
     if N > 1:
         dmin = [min(abs(a[0] - b[0]) + abs(a[1] - b[1]) for b in nf if b is not a) for a in nf]
         dbar = sum(dmin) / N
@@ -233,11 +232,11 @@ def front_metrics(front, ref, ideal, nadir):
     refset = set(ref)
     rec = sum(1 for p in front if p in refset) / len(ref)
     return dict(HV=hv, RHD=100 * (hv_ref - hv) / hv_ref if hv_ref > 0 else 0.0, NNDS=N, MID=mid,
-                SNS=sns, spacing=spacing, MS=ms, Rec=rec)
+                spacing=spacing, MS=ms, Rec=rec)
 
 
 def improvement(init, final, ref):
-    """% hypervolume improvement of the final front over the initial one (Eq. 52), measured in a
+    """% hypervolume improvement of the final front over the initial one (Eq. 51), measured in a
     box that contains the reference front AND the initial front (so the initial HV is > 0)."""
     from common.pareto import hypervolume
     pts = [tuple(p) for p in init] + [tuple(p) for p in ref]
@@ -297,7 +296,7 @@ def summarize(rows, by):
 
 
 def blocked_anova(rows, factors):
-    """Blocked factorial ANOVA (Eq. 53): instance blocks, main effects, two-factor interactions.
+    """Blocked factorial ANOVA (Eq. 52): instance blocks, main effects, two-factor interactions.
     Sequential sums of squares (balanced design); F tests against the full-model residual."""
     from scipy import stats
     y = np.array([r["RHD"] for r in rows], dtype=float)

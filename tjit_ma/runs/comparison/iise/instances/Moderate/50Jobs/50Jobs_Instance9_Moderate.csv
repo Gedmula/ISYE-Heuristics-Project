@@ -1,0 +1,9 @@
+Metric,TJIT-MA,PSO,Reference front,Best goal,Best method
+NNDS (no. of solutions),2.7,1.8,2,Higher,TJIT-MA
+MID (mean ideal distance),9.8828,25.5992,26.5,Lower,TJIT-MA
+Spacing (S),13.4197,0.5774,0.0000*,Lower,PSO
+Max spread (MS),20.6209,5.557,52.0096,Higher,TJIT-MA
+Hypervolume (normalised),1.1204,0.4274,1.1512,Higher,TJIT-MA
+"RHD (%, vs reference front)",2.6695,62.8769,0.0,Lower,TJIT-MA
+Rec (reference points recovered),0.2,0.0,1.0,Higher,TJIT-MA
+* Spacing is 0 by construction for a front of 1-2 points (every run of the method); such fronts are left out of the Spacing comparison.,,,,,

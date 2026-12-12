@@ -6,7 +6,7 @@
 
 * **TJIT-MA – Thermal Just-In-Time Memetic Algorithm** (NSGA-II-style GA + batch-preserving crossover + Pareto tabu local search) ← selected for Project 1.
 
-Equations are numbered (1)–(53). Pseudocode blocks implement them.
+Equations are numbered (1)–(52). Pseudocode blocks implement them.
 
 ---
 
@@ -750,29 +750,25 @@ For example, $N=40$, $p_{ls}=0.5$, $L_{TS}=15$, $L_c=16$ and $\mathcal{B}=200{,}
     RHD=\frac{HV_{\text{ref}}-HV(\mathcal{A})}{HV_{\text{ref}}}\times 100\% \tag{46}
     $$
   * **Number of non-dominated solutions:** $\mathrm{NNDS}=\lvert\mathcal{A}\rvert$.
-  * **Mean ideal distance and its spread (SNS):**
+  * **Mean ideal distance:**
 
     $$
     D_i=\sqrt{\bigl(\tilde f_1^{(i)}\bigr)^2+\bigl(\tilde f_2^{(i)}\bigr)^2},\qquad \mathrm{MID}=\frac1N\sum_{i=1}^{N}D_i \tag{47}
     $$
-
-    $$
-    \mathrm{SNS}=\sqrt{\frac{1}{N-1}\sum_{i=1}^{N}\bigl(D_i-\mathrm{MID}\bigr)^2} \tag{48}
-    $$
   * **Spacing**, using the Manhattan distance to the nearest neighbour:
 
     $$
-    d_i=\min_{k\neq i}\sum_{l=1}^{2}\bigl\lvert f_l^{(i)}-f_l^{(k)}\bigr\rvert,\qquad S=\sqrt{\frac{1}{N-1}\sum_{i=1}^{N}\bigl(\bar d-d_i\bigr)^2} \tag{49}
+    d_i=\min_{k\neq i}\sum_{l=1}^{2}\bigl\lvert f_l^{(i)}-f_l^{(k)}\bigr\rvert,\qquad S=\sqrt{\frac{1}{N-1}\sum_{i=1}^{N}\bigl(\bar d-d_i\bigr)^2} \tag{48}
     $$
   * **Maximum spread:**
 
     $$
-    \mathrm{MS}=\sqrt{\sum_{l=1}^{2}\Bigl(\max_i f_l^{(i)}-\min_i f_l^{(i)}\Bigr)^2} \tag{50}
+    \mathrm{MS}=\sqrt{\sum_{l=1}^{2}\Bigl(\max_i f_l^{(i)}-\min_i f_l^{(i)}\Bigr)^2} \tag{49}
     $$
   * **Reference points recovered:**
 
     $$
-    \mathrm{Rec}=\frac{\lvert\mathcal{A}\cap\mathcal{A}_{\text{ref}}\rvert}{\lvert\mathcal{A}_{\text{ref}}\rvert} \tag{51}
+    \mathrm{Rec}=\frac{\lvert\mathcal{A}\cap\mathcal{A}_{\text{ref}}\rvert}{\lvert\mathcal{A}_{\text{ref}}\rvert} \tag{50}
     $$
 * **Other reported metrics:**
 
@@ -781,12 +777,12 @@ For example, $N=40$, $p_{ls}=0.5$, $L_{TS}=15$, $L_c=16$ and $\mathcal{B}=200{,}
   * % improvement of the final front over the initial STBC front (the project requirement), measured in hypervolume:
 
     $$
-    \Delta HV\% =\frac{HV(\mathcal{A}_{\text{final}})-HV(\mathcal{A}_{\text{init}})}{HV(\mathcal{A}_{\text{init}})}\times 100\% \tag{52}
+    \Delta HV\% =\frac{HV(\mathcal{A}_{\text{final}})-HV(\mathcal{A}_{\text{init}})}{HV(\mathcal{A}_{\text{init}})}\times 100\% \tag{51}
     $$
 * **DOE analysis:** $RHD$ (46) is one number per run, so the same two-stage $3^3$ design and blocked ANOVA as HW2–HW4 apply. Factors $A,B,C$ are at levels $i,j,k$; instance $h$ is the block, and replication $r$ goes into the error term:
 
   $$
-  RHD_{ijkhr}=\mu+\tau_h+A_i+B_j+C_k+(AB)_{ij}+(AC)_{ik}+(BC)_{jk}+\epsilon_{ijkhr} \tag{53}
+  RHD_{ijkhr}=\mu+\tau_h+A_i+B_j+C_k+(AB)_{ij}+(AC)_{ik}+(BC)_{jk}+\epsilon_{ijkhr} \tag{52}
   $$
 * **Ablations:** TJIT vs ASAP decoding; tabu on/off; BPX vs uniform crossover on $\beta$; critical-path targeting vs random moves; extreme intensification on/off.
 * **Sensitivity checks (if time permits):** one factor at a time for the fixed settings with the weakest justification: the zone width $\tfrac12\bar P$ (30), the floor $p_{\min}=0.2$ (27) and the random share $\varepsilon_r=0.15$.
