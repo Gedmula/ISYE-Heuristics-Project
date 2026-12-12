@@ -1,0 +1,12 @@
+# Dependencies for the whole repository (tjit_ma = TJIT-MA, tjit_abac = TJIT-ABAC).
+# Install with:  python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+# Tested with Python 3.10.
+
+numpy>=1.24          # both algorithms
+scipy>=1.10          # DOE / RSM analysis
+pandas>=2.0          # DOE / RSM analysis
+statsmodels>=0.14    # DOE / RSM regression models
+matplotlib>=3.7      # figures
+plotly>=5.0          # interactive RSM pages (tjit_ma/code/doe_rsm/rsm_plots.py)
+openpyxl>=3.1        # reading the Excel instances
+highspy>=1.7         # HiGHS MILP solver (tjit_ma/code/milp)

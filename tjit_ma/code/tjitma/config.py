@@ -18,9 +18,9 @@ FIGURES = False                # per-run figures (Gantt charts, fronts); off for
 BENCHMARK = True              # compare with the benchmark results in Data/ (official instances only)
 DISCRETE_TIME = False          # True: discrete time, every cooling window W_j rounded down to whole time units, so
 #                              all start and finish times are whole numbers (use another TAG, e.g. "iise_discrete")
-WORKERS = 8                 # parallel instance x seed runs; None -> all logical processors
+WORKERS = 26                 # parallel instance x seed runs; None -> all logical processors
 OUT = RUNS                     # results go to <OUT>/tjitma/<TAG>/
 TAG = "iise"                     # output sub-folder name; None -> a new folder named by the current date-time
-OVERWRITE = False              # results already in the folder (same instance and seed): False = keep them and run only the
+OVERWRITE = True              # results already in the folder (same instance and seed): False = keep them and run only the
 #                              other instances, True = run them again and replace them.  Needs a fixed TAG: with TAG = None
 #                              every run starts a new folder, so nothing exists yet.
