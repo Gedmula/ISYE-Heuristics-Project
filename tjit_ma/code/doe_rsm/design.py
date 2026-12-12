@@ -197,12 +197,12 @@ def phase3_settings():
 
 if __name__ == "__main__":
     if cfg.PHASE == "phase3":
-        from tjitma.algorithm import DEFAULTS, scale_params
+        from tjitma.algorithm import resolve_params, scale_params
         keys = ["N", "L_TS", "Lc", "stagnation_gens", "intensify_every", "intensify_iters", "p_ls", "pc", "eps_r"]
         for a, p in phase3_settings().items():
             print(a)
             for n in (10, 20, 50, 100, 200):
-                P = scale_params(dict(DEFAULTS, **p), n)
+                P = scale_params(resolve_params(p), n)
                 print(f"  n={n:3d} " + "  ".join(f"{k}={P[k]:g}" for k in keys))
         raise SystemExit
     A = arms(cfg.PHASE)

@@ -110,6 +110,9 @@ def seed_of(*parts):
 def make_spec(stage, alg, config_id, switch, params, inst_path, rep, budget, quick, keep=False):
     name = os.path.basename(inst_path)[:-5]
     out = os.path.join(results_dir(quick), stage, alg, f"{config_id}__{switch}__{name}__r{rep}.json")
+    if alg == "tjitma":            # this DOE was run on the previous defaults: keep its configurations as they were
+        from tjitma.algorithm import LEGACY_DEFAULTS
+        params = dict(LEGACY_DEFAULTS, **params)
     return dict(stage=stage, alg=alg, config_id=config_id, switch=switch, params=params,
                 instance=name, instance_path=inst_path, rep=rep, budget=budget,
                 seed=seed_of(stage, alg, config_id, switch, name, rep), out=out, keep_plans=keep)

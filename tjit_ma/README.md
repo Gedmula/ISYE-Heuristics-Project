@@ -182,22 +182,26 @@ BPX(receiver p1, donor p2):
 
 ## 5. Parameters
 
-| Parameter | Meaning | Value |
+| Parameter | Meaning | Value ($n$ = number of jobs) |
 |---|---|---|
 | $\mathcal B$ | exact evaluations per run | 200,000 |
-| $N$ | population size | **20** (tuned) |
-| $L_{TS}$ | local-search iterations per call | **30** (tuned) |
-| $p_{ls}$ | local-search probability | **0.5** (tuned) |
-| $L_c$ | candidates per local-search iteration (pilot study) | 16 |
-| $p_c$, $p_m$ | crossover / mutation probability | 0.9 / 0.3 |
+| $N$ | population size | **$7.72\,(n/50)^{-0.73}$**, within 3–16 (16 / 15 / 8 / 5 / 3 at 10 / 20 / 50 / 100 / 200 jobs) |
+| $L_c$ | candidates per local-search iteration | **$61.5\,(n/50)^{0.68}$**, within 24–192 (24 / 33 / 62 / 99 / 158) |
+| $p_{ls}$ | local-search probability | **$0.252 - 0.132\log_2(n/50)$**, within 0.05–0.5 (0.5 / 0.43 / 0.25 / 0.12 / 0.05) |
+| $L_{TS}$ | local-search iterations per call | **120** |
+| $p_c$, $p_m$ | crossover / mutation probability | **0.3** / 0.35 |
+| $\varepsilon_r$, $p_{\min}$ | random-move share; floor of the C/T split | **0.6** / 0.2 |
+| | generations between extreme-point intensifications; iterations of each | **28** / 40 |
+| | generations without archive change before immigrants; share replaced | 7 / 0.175 |
 | $\theta$ | tabu tenure factor ($\lceil\theta\sqrt n\,u\rceil$) | 0.5 |
-| $\varepsilon_r$, $p_{\min}$ | random-move share; floor of the C/T split | 0.15 / 0.2 |
 | `ls_mode` | local search: `tabu`, `descent` or `none` (pure NSGA-II) | `tabu` |
 | `intensify_mode` | extreme-point intensification: `tabu`, `descent` or `off` | `tabu` |
 
-Bold values were chosen by the design of experiments (DOE): a $3^3$ screening at 50k evaluations, then a confirmation of the top 3 configurations at 200k with every switch setting, then the selection rule. The DOE stored them in `results/selection.json`, and `code/tjitma/run.py` uses them when `USE_TUNED = True`. The `DEFAULTS` in `code/tjitma/algorithm.py` (N = 40, L_TS = 15) are the untuned starting values.
+The values come from a response-surface design of experiments with instance-size scaling (`code/doe_rsm/`), run only on generated instances (the official ones were never used). It went through a definitive screening design on 13 factors, two face-centred central composite designs crossed with instance size, and a confirmation on 150 holdout instances. Bold values were significant in the response-surface designs; the others were fixed from the screening. $N$, $L_c$ and $p_{ls}$ follow a size law, $x(n) = x_{50}(n/50)^b$ (additive in $\log_2(n/50)$ for $p_{ls}$), kept within the range the designs tested. In the confirmation, this setting had a mean RHD of 6.2 % against 16.4 % for the earlier tuned setting ($N$ = 20, $L_{TS}$ = 30, $p_{ls}$ = 0.5, $L_c$ = 16), and 11.2 % against 44.4 % at 200 jobs (`results/doe_rsm/phase3/analysis/`). These values are the `DEFAULTS` in `code/tjitma/algorithm.py` and the selection in `results/selection.json`. `LEGACY_DEFAULTS` keeps the earlier values, so the earlier $3^3$ DOE (`code/doe/`) can be reproduced.
 
 ## 6. Results
+
+*These results were produced with the earlier tuned setting ($N$ = 20, $L_{TS}$ = 30, $p_{ls}$ = 0.5, $L_c$ = 16, other values as in `LEGACY_DEFAULTS`), not with the size-scaled setting of §5; they have not been re-run.*
 
 TJIT-MA was run 10 times (seeds 1–10, 200k evaluations each, DOE-tuned parameters) on all 147 official instances, 1,470 runs in total. Every plan of every run was verified feasible. The benchmark PSO results in `Data/` allow a comparison on 105 instances (1,050 runs): the benchmark has no 200-job results (30 instances), and on 12 Tight instances (all ten 100-job ones and two 50-job ones) none of its runs ended feasible.
 

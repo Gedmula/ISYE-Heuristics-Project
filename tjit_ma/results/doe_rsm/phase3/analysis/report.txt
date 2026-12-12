@@ -1,0 +1,86 @@
+phase3: confirmation on the generated holdout instances (no official instance used); 3000 runs, 150 instances, 5 seeds per instance and arm (common random numbers), budget 200,000
+instances analysed (every arm and seed complete): 150
+RHD (%) against the reference front of each instance: the union of every phase-3 front and the baselines.
+
+settings actually used (after size scaling and its limits):
+    tuned       n =  10  N=20  L_TS=30  Lc=16  stagnation_gens=10  intensify_every=10  intensify_iters=15  p_ls=0.5  pc=0.9  eps_r=0.15
+    tuned       n =  20  N=20  L_TS=30  Lc=16  stagnation_gens=10  intensify_every=10  intensify_iters=15  p_ls=0.5  pc=0.9  eps_r=0.15
+    tuned       n =  50  N=20  L_TS=30  Lc=16  stagnation_gens=10  intensify_every=10  intensify_iters=15  p_ls=0.5  pc=0.9  eps_r=0.15
+    tuned       n = 100  N=20  L_TS=30  Lc=16  stagnation_gens=10  intensify_every=10  intensify_iters=15  p_ls=0.5  pc=0.9  eps_r=0.15
+    tuned       n = 200  N=20  L_TS=30  Lc=16  stagnation_gens=10  intensify_every=10  intensify_iters=15  p_ls=0.5  pc=0.9  eps_r=0.15
+    p2_scaled   n =  10  N=16  L_TS=40  Lc=24  stagnation_gens=3  intensify_every=12  intensify_iters=40  p_ls=0.2908  pc=0.890389  eps_r=0.15
+    p2_scaled   n =  20  N=11  L_TS=40  Lc=30  stagnation_gens=3  intensify_every=12  intensify_iters=40  p_ls=0.2908  pc=0.784089  eps_r=0.151994
+    p2_scaled   n =  50  N=7  L_TS=40  Lc=57  stagnation_gens=3  intensify_every=12  intensify_iters=40  p_ls=0.2908  pc=0.643568  eps_r=0.308642
+    p2_scaled   n = 100  N=5  L_TS=40  Lc=91  stagnation_gens=3  intensify_every=12  intensify_iters=40  p_ls=0.2908  pc=0.537268  eps_r=0.427142
+    p2_scaled   n = 200  N=3  L_TS=40  Lc=148  stagnation_gens=3  intensify_every=12  intensify_iters=40  p_ls=0.2908  pc=0.430968  eps_r=0.545642
+    p2b_fixed   n =  10  N=5  L_TS=120  Lc=89  stagnation_gens=7  intensify_every=28  intensify_iters=40  p_ls=0.1164  pc=0.3  eps_r=0.6
+    p2b_fixed   n =  20  N=5  L_TS=120  Lc=89  stagnation_gens=7  intensify_every=28  intensify_iters=40  p_ls=0.1164  pc=0.3  eps_r=0.6
+    p2b_fixed   n =  50  N=5  L_TS=120  Lc=89  stagnation_gens=7  intensify_every=28  intensify_iters=40  p_ls=0.1164  pc=0.3  eps_r=0.6
+    p2b_fixed   n = 100  N=5  L_TS=120  Lc=89  stagnation_gens=7  intensify_every=28  intensify_iters=40  p_ls=0.1164  pc=0.3  eps_r=0.6
+    p2b_fixed   n = 200  N=5  L_TS=120  Lc=89  stagnation_gens=7  intensify_every=28  intensify_iters=40  p_ls=0.1164  pc=0.3  eps_r=0.6
+    p2b_scaled  n =  10  N=16  L_TS=120  Lc=24  stagnation_gens=7  intensify_every=28  intensify_iters=40  p_ls=0.5  pc=0.3  eps_r=0.6
+    p2b_scaled  n =  20  N=15  L_TS=120  Lc=33  stagnation_gens=7  intensify_every=28  intensify_iters=40  p_ls=0.426529  pc=0.3  eps_r=0.6
+    p2b_scaled  n =  50  N=8  L_TS=120  Lc=62  stagnation_gens=7  intensify_every=28  intensify_iters=40  p_ls=0.25177  pc=0.3  eps_r=0.6
+    p2b_scaled  n = 100  N=5  L_TS=120  Lc=99  stagnation_gens=7  intensify_every=28  intensify_iters=40  p_ls=0.11957  pc=0.3  eps_r=0.6
+    p2b_scaled  n = 200  N=3  L_TS=120  Lc=158  stagnation_gens=7  intensify_every=28  intensify_iters=40  p_ls=0.05  pc=0.3  eps_r=0.6
+
+mean RHD (%) per size [mean seconds]; instance means, so every instance weighs the same:
+    n              current tuned        phase 2 scaled        phase 2b fixed       phase 2b scaled
+    10            0.05 [ 18.5 s]        0.08 [ 19.8 s]        2.71 [ 19.9 s]        0.00 [ 15.1 s]
+    20            1.16 [ 21.3 s]        1.41 [ 23.1 s]        4.71 [ 22.1 s]        2.31 [ 18.8 s]
+    50           10.03 [ 28.5 s]        7.10 [ 29.5 s]        9.15 [ 28.9 s]        6.78 [ 27.4 s]
+    100          26.20 [ 40.6 s]       12.28 [ 41.6 s]       10.07 [ 40.7 s]       10.53 [ 41.0 s]
+    200          44.39 [ 71.4 s]       13.93 [ 71.9 s]       13.73 [ 68.7 s]       11.24 [ 73.5 s]
+    all          16.37 [ 36.1 s]        6.96 [ 37.2 s]        8.07 [ 36.0 s]        6.17 [ 35.1 s]
+
+Friedman test over the arms (instances as blocks) and the best group (best arm and every arm not significantly worse, Holm-adjusted Wilcoxon, alpha 0.05):
+    n = 10   chi2 =   23.57  p = 3.07e-05   mean ranks: tuned 2.35  p2_scaled 2.40  p2b_fixed 2.95  p2b_scaled 2.30
+             best: p2b_scaled   best group: p2b_scaled, tuned, p2_scaled
+    n = 20   chi2 =   35.72  p = 8.59e-08   mean ranks: tuned 1.85  p2_scaled 2.03  p2b_fixed 3.38  p2b_scaled 2.73
+             best: tuned   best group: tuned, p2_scaled
+    n = 50   chi2 =   16.08  p = 1.09e-03   mean ranks: tuned 3.12  p2_scaled 2.05  p2b_fixed 2.80  p2b_scaled 2.03
+             best: p2b_scaled   best group: p2b_scaled, p2_scaled
+    n = 100  chi2 =   61.68  p = 2.57e-13   mean ranks: tuned 4.00  p2_scaled 2.53  p2b_fixed 1.73  p2b_scaled 1.73
+             best: p2b_fixed   best group: p2b_fixed, p2b_scaled
+    n = 200  chi2 =   55.92  p = 4.37e-12   mean ranks: tuned 4.00  p2_scaled 2.13  p2b_fixed 2.13  p2b_scaled 1.73
+             best: p2b_scaled   best group: p2b_scaled, p2_scaled, p2b_fixed
+    n = all  chi2 =   63.22  p = 1.20e-13   mean ranks: tuned 3.06  p2_scaled 2.23  p2b_fixed 2.60  p2b_scaled 2.11
+             best: p2b_scaled   best group: p2b_scaled
+
+pairwise (a - b, pp; negative = a better), instance means, 95 % bootstrap CI, wins a / ties / wins b, Wilcoxon p (Holm within the group):
+    n = 10         tuned - p2_scaled     -0.03 [ -0.08,  +0.00]    1/ 29/  0  p = 1.00e+00  Holm 1.00e+00
+    n = 10         tuned - p2b_fixed     -2.65 [ -4.93,  -0.82]    9/ 21/  0  p = 3.91e-03  Holm 1.95e-02 *
+    n = 10         tuned - p2b_scaled    +0.05 [ +0.00,  +0.16]    0/ 29/  1  p = 1.00e+00  Holm 1.00e+00
+    n = 10     p2_scaled - p2b_fixed     -2.63 [ -4.86,  -0.90]    9/ 20/  1  p = 3.91e-03  Holm 1.95e-02 *
+    n = 10     p2_scaled - p2b_scaled    +0.08 [ +0.00,  +0.24]    0/ 29/  1  p = 1.00e+00  Holm 1.00e+00
+    n = 10     p2b_fixed - p2b_scaled    +2.71 [ +1.03,  +4.91]    0/ 20/ 10  p = 1.95e-03  Holm 1.17e-02 *
+    n = 20         tuned - p2_scaled     -0.25 [ -0.71,  +0.18]   11/ 12/  7  p = 1.30e-01  Holm 1.30e-01
+    n = 20         tuned - p2b_fixed     -3.56 [ -5.51,  -1.88]   22/  6/  2  p = 1.31e-05  Holm 6.56e-05 *
+    n = 20         tuned - p2b_scaled    -1.15 [ -1.92,  -0.51]   18/  9/  3  p = 1.97e-04  Holm 7.90e-04 *
+    n = 20     p2_scaled - p2b_fixed     -3.30 [ -5.09,  -1.79]   21/  7/  2  p = 1.67e-06  Holm 1.00e-05 *
+    n = 20     p2_scaled - p2b_scaled    -0.90 [ -1.45,  -0.40]   16/ 11/  3  p = 2.02e-03  Holm 6.07e-03 *
+    n = 20     p2b_fixed - p2b_scaled    +2.40 [ +0.93,  +4.18]    5/  6/ 19  p = 3.14e-03  Holm 6.29e-03 *
+    n = 50         tuned - p2_scaled     +2.94 [ +1.38,  +4.56]    7/  1/ 22  p = 2.76e-03  Holm 1.10e-02 *
+    n = 50         tuned - p2b_fixed     +0.88 [ -1.39,  +3.11]   12/  0/ 18  p = 3.60e-01  Holm 6.37e-01
+    n = 50         tuned - p2b_scaled    +3.25 [ +1.56,  +4.80]    7/  0/ 23  p = 7.98e-04  Holm 4.79e-03 *
+    n = 50     p2_scaled - p2b_fixed     -2.05 [ -3.30,  -0.82]   22/  0/  8  p = 3.48e-03  Holm 1.10e-02 *
+    n = 50     p2_scaled - p2b_scaled    +0.32 [ -0.91,  +1.42]   14/  0/ 16  p = 3.18e-01  Holm 6.37e-01
+    n = 50     p2b_fixed - p2b_scaled    +2.37 [ +1.02,  +3.75]   10/  0/ 20  p = 2.02e-03  Holm 1.01e-02 *
+    n = 100        tuned - p2_scaled    +13.92 [+10.31, +18.63]    0/  0/ 30  p = 1.86e-09  Holm 1.12e-08 *
+    n = 100        tuned - p2b_fixed    +16.13 [+12.93, +20.01]    0/  0/ 30  p = 1.86e-09  Holm 1.12e-08 *
+    n = 100        tuned - p2b_scaled   +15.67 [+12.32, +19.86]    0/  0/ 30  p = 1.86e-09  Holm 1.12e-08 *
+    n = 100    p2_scaled - p2b_fixed     +2.21 [ +0.59,  +3.81]    8/  0/ 22  p = 2.99e-03  Holm 8.96e-03 *
+    n = 100    p2_scaled - p2b_scaled    +1.75 [ +0.42,  +3.18]    6/  0/ 24  p = 6.19e-03  Holm 1.24e-02 *
+    n = 100    p2b_fixed - p2b_scaled    -0.45 [ -1.63,  +0.62]   16/  0/ 14  p = 5.84e-01  Holm 5.84e-01
+    n = 200        tuned - p2_scaled    +30.46 [+26.53, +34.16]    0/  0/ 30  p = 1.86e-09  Holm 1.12e-08 *
+    n = 200        tuned - p2b_fixed    +30.66 [+27.59, +33.55]    0/  0/ 30  p = 1.86e-09  Holm 1.12e-08 *
+    n = 200        tuned - p2b_scaled   +33.15 [+29.21, +36.75]    0/  0/ 30  p = 1.86e-09  Holm 1.12e-08 *
+    n = 200    p2_scaled - p2b_fixed     +0.20 [ -1.50,  +1.95]   14/  0/ 16  p = 8.87e-01  Holm 8.87e-01
+    n = 200    p2_scaled - p2b_scaled    +2.69 [ +0.65,  +4.69]   12/  0/ 18  p = 2.77e-02  Holm 8.32e-02
+    n = 200    p2b_fixed - p2b_scaled    +2.49 [ +0.55,  +4.45]   10/  0/ 20  p = 4.73e-02  Holm 9.45e-02
+    n = all        tuned - p2_scaled     +9.41 [ +7.25, +11.60]   19/ 42/ 89  p = 7.47e-15  Holm 4.48e-14 *
+    n = all        tuned - p2b_fixed     +8.29 [ +6.03, +10.53]   43/ 27/ 80  p = 1.98e-08  Holm 7.93e-08 *
+    n = all        tuned - p2b_scaled   +10.20 [ +7.94, +12.48]   25/ 38/ 87  p = 4.51e-14  Holm 2.26e-13 *
+    n = all    p2_scaled - p2b_fixed     -1.12 [ -1.99,  -0.31]   74/ 27/ 49  p = 9.40e-03  Holm 1.88e-02 *
+    n = all    p2_scaled - p2b_scaled    +0.79 [ +0.21,  +1.38]   48/ 40/ 62  p = 1.88e-02  Holm 1.88e-02 *
+    n = all    p2b_fixed - p2b_scaled    +1.90 [ +1.15,  +2.66]   41/ 26/ 83  p = 4.36e-06  Holm 1.31e-05 *

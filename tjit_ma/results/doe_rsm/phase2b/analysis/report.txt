@@ -49,7 +49,7 @@ instance multiplier (optimum z*(n) over n = 50..200, straight line in log2(n/50)
 predicted RHD (%) on an average instance, and run time (s):
     n =  50  centre: 5.26% / 30s  fixed: 5.15% / 29s  scaled: 4.55% / 27s  per_size_opt: 3.07% / 30s  phase2_scaled: 3.93% / 29s
     n = 100  centre: 13.57% / 43s  fixed: 9.89% / 42s  scaled: 9.90% / 43s  per_size_opt: 9.83% / 43s  phase2_scaled: 14.12% / 43s
-    n = 200  centre: 15.43% / 69s  fixed: 9.30% / 69s  scaled: 7.66% / 73s  per_size_opt: 7.64% / 74s  phase2_scaled: 13.53% / 71s
+    n = 200  centre: 15.43% / 69s  fixed: 9.30% / 69s  scaled: 7.66% / 73s  per_size_opt: 7.64% / 74s  phase2_scaled: 12.93% / 71s
 
 recommendation for phase 3:
 {

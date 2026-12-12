@@ -12,9 +12,19 @@ from common.moves import cells_feasible, front_pT, gen_candidates
 from common.pareto import crowding, dominates, nondominated_sort
 from common.stbc import deterministic_set, perturb, random_plan, randomized
 
-DEFAULTS = dict(N=40, L_TS=15, p_ls=0.5, ls_mode="tabu", intensify_mode="tabu", Lc=16, pc=0.9,
-                pm=0.3, theta=0.5, eps_r=0.15, p_min=0.2, intensify_every=10, intensify_iters=15,
-                immigrant_frac=0.15, stagnation_gens=10, d_min=0.05, scaling=None, n_ref=50)
+# Default = the size-scaled setting of the response-surface DOE (doe_rsm/, phase 2b "scaled", confirmed best in phase 3
+# on 150 generated holdout instances: results/doe_rsm/phase3/analysis/report.txt).  N, Lc and p_ls are given at
+# n_ref = 50 jobs and follow their size law (scaling), inside scale_bounds; e.g. N = 16/8/5/3, Lc = 24/62/99/158 and
+# p_ls = 0.5/0.25/0.12/0.05 at 10/50/100/200 jobs.  LEGACY_DEFAULTS are the previous defaults: the old DOE (doe/) and
+# the earlier tuned setting (C08 = LEGACY_DEFAULTS with N=20, L_TS=30) were run on them, so they stay reproducible.
+LEGACY_DEFAULTS = dict(N=40, L_TS=15, p_ls=0.5, ls_mode="tabu", intensify_mode="tabu", Lc=16, pc=0.9,
+                       pm=0.3, theta=0.5, eps_r=0.15, p_min=0.2, intensify_every=10, intensify_iters=15,
+                       immigrant_frac=0.15, stagnation_gens=10, d_min=0.05, scaling=None, n_ref=50)
+DEFAULTS = dict(N=7.718652, L_TS=120, p_ls=0.25177, ls_mode="tabu", intensify_mode="tabu", Lc=61.518912, pc=0.3,
+                pm=0.35, theta=0.5, eps_r=0.6, p_min=0.2, intensify_every=28, intensify_iters=40,
+                immigrant_frac=0.175, stagnation_gens=7, d_min=0.05,
+                scaling={"N": -0.7306, "Lc": 0.6823, "p_ls": -0.1322}, n_ref=50,
+                scale_bounds={"N": (3, 16), "Lc": (24, 192), "p_ls": (0.05, 0.5)})
 
 # Instance multiplier (size scaling).  scaling = {parameter: b}; the value given for a parameter is its value at
 # n = n_ref, and at n jobs it becomes
@@ -124,8 +134,17 @@ def bpx(inst, p1, p2, rng):
     return child, merged
 
 
+def resolve_params(params):
+    """DEFAULTS overridden by params.  A parameter given explicitly is not scaled by the default size laws: they apply
+    only to the parameters left at their default (unless params brings its own scaling, which then replaces them)."""
+    P = dict(DEFAULTS, **params)
+    if "scaling" not in params:
+        P["scaling"] = {k: b for k, b in (DEFAULTS["scaling"] or {}).items() if k not in params}
+    return P
+
+
 def run(inst, budget, seed, **params):
-    P = scale_params(dict(DEFAULTS, **params), inst["n"])
+    P = scale_params(resolve_params(params), inst["n"])
     ctx = Context(inst, budget, seed)
     ctx.stats["params_used"] = {k: v for k, v in P.items() if k not in ("scaling", "scale_bounds")}
     inst, rng, A = ctx.inst, ctx.rng, ctx.archive

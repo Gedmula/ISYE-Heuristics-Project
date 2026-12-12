@@ -10,9 +10,10 @@ IISE_PER_CLASS = {"loose": None, "moderate": None, "tight": None}
 INSTANCES = select(IISE_PER_CLASS)   # instance files and/or folders; or [HOLDOUT], [CALIBRATION], ...
 BUDGET = 200_000               # exact evaluations per run (§9.2)
 SEEDS = list(range(1, 11))     # one run per seed: 10 independent runs per instance
-PARAMS = dict(N=40, L_TS=15, p_ls=0.5, ls_mode="tabu", intensify_mode="tabu", Lc=16)
+PARAMS = dict()                # empty = the DEFAULTS of tjitma/algorithm.py: the size-scaled DOE setting (doe_rsm/).
+# A parameter set here overrides its default and is not size-scaled, e.g. dict(N=20) or dict(ls_mode="descent").
 # switches (§6.2): ls_mode="tabu"|"descent"|"none", intensify_mode="tabu"|"descent"|"off"
-USE_TUNED = True               # use the DOE's best configuration for this algorithm when available
+USE_TUNED = True               # use the DOE's selected configuration (results/selection.json) when available
 FIGURES = False                # per-run figures (Gantt charts, fronts); off for the 10-seed batch
 BENCHMARK = True              # compare with the benchmark results in Data/ (official instances only)
 DISCRETE_TIME = False          # True: discrete time, every cooling window W_j rounded down to whole time units, so

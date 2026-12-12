@@ -42,7 +42,9 @@ FACTORS = {
     "immigrant_frac":  (0.05, 0.30, "lin", False),  # share of the population replaced at stagnation
 }
 FIXED = dict(ls_mode="tabu", intensify_mode="tabu", d_min=0.05)   # not varied
-CURRENT_TUNED = dict(N=20, L_TS=30, p_ls=0.5, Lc=16, ls_mode="tabu", intensify_mode="tabu")   # selection.json (C08)
+# the earlier tuned setting (old DOE, C08) on the previous defaults it was run with; superseded by phase 3
+from tjitma.algorithm import LEGACY_DEFAULTS                                                  # noqa: E402
+CURRENT_TUNED = dict(LEGACY_DEFAULTS, N=20, L_TS=30, p_ls=0.5, Lc=16, ls_mode="tabu", intensify_mode="tabu")
 
 # ---- tuning instances: Damodaran's generator (make_instances.py), never the official instances ---------------------
 SIZES = [10, 20, 50, 100, 200]
