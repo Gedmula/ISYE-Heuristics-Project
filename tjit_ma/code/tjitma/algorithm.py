@@ -14,7 +14,58 @@ from common.stbc import deterministic_set, perturb, random_plan, randomized
 
 DEFAULTS = dict(N=40, L_TS=15, p_ls=0.5, ls_mode="tabu", intensify_mode="tabu", Lc=16, pc=0.9,
                 pm=0.3, theta=0.5, eps_r=0.15, p_min=0.2, intensify_every=10, intensify_iters=15,
-                immigrant_frac=0.15, stagnation_gens=10, d_min=0.05)
+                immigrant_frac=0.15, stagnation_gens=10, d_min=0.05, scaling=None, n_ref=50)
+
+# Instance multiplier (size scaling).  scaling = {parameter: b}; the value given for a parameter is its value at
+# n = n_ref, and at n jobs it becomes
+#   multiplicative parameters (counts and the tenure factor):  x(n) = x_ref * (n / n_ref) ** b
+#   additive parameters (probabilities and shares):            x(n) = x_ref + b * log2(n / n_ref), clipped
+# b = 0 (or a parameter left out) means the parameter does not depend on size.  The exponents come from the
+# response-surface DOE (doe_rsm/): the optimum of the fitted surface per size, fitted by a straight line in log2(n/50).
+#
+# A scaled value is clipped to (floor, ceiling) below: the lowest and highest value of the parameter tested anywhere in
+# the DOE (phases 1, 2, 2b of doe_rsm/), so the size law never takes a parameter where the algorithm was never run
+# (p_ls -> 0 would switch local search off; N < 3 leaves NSGA-II without a population).  P["scale_bounds"] =
+# {parameter: (lo, hi)} narrows them further for one setting, e.g. to the box its law was fitted on.  Values that are
+# given and not scaled are used as given.
+SCALE_MULT = {"N": (3, 60), "L_TS": (8, 120), "Lc": (6, 192), "intensify_iters": (5, 40),
+              "stagnation_gens": (3, 25), "intensify_every": (3, 30), "theta": (0.25, 1.0)}
+SCALE_ADD = {"p_ls": (0.05, 1.0), "pm": (0.1, 0.6), "pc": (0.3, 1.0), "eps_r": (0.05, 0.6),
+             "p_min": (0.05, 0.35), "immigrant_frac": (0.05, 0.3)}
+INTEGER = {"N", "L_TS", "Lc", "intensify_iters", "stagnation_gens", "intensify_every"}
+
+
+def scale_bounds(name, P=None):
+    """(floor, ceiling) of a scaled parameter: SCALE_MULT / SCALE_ADD narrowed by P["scale_bounds"][name]."""
+    lo, hi = SCALE_MULT[name] if name in SCALE_MULT else SCALE_ADD[name]
+    own = ((P or {}).get("scale_bounds") or {}).get(name)
+    if own is not None:
+        lo, hi = max(lo, own[0]), min(hi, own[1])
+        if lo > hi:
+            raise ValueError(f"scale_bounds of {name!r} {tuple(own)} lie outside the tested range "
+                             f"{SCALE_MULT.get(name) or SCALE_ADD[name]}")
+    return lo, hi
+
+
+def scale_params(P, n):
+    """Parameters for an n-job instance: P with the instance multiplier applied (see SCALE_MULT, SCALE_ADD).
+    Integer parameters are rounded; every scaled value is kept inside scale_bounds(name, P)."""
+    P = dict(P)
+    for name, b in (P.get("scaling") or {}).items():
+        if name in SCALE_MULT:
+            v = P[name] * (n / P["n_ref"]) ** b
+        elif name in SCALE_ADD:
+            v = P[name] + b * math.log2(n / P["n_ref"])
+        else:
+            raise ValueError(f"parameter {name!r} cannot be scaled with instance size")
+        lo, hi = scale_bounds(name, P)
+        v = min(hi, max(lo, v))
+        if name in INTEGER:                    # round inside the bounds (lo, hi are whole numbers for counts)
+            v = min(int(hi), max(int(math.ceil(lo)), int(round(v))))
+        P[name] = v
+    for name in INTEGER:                       # DOE points may give fractional counts too
+        P[name] = int(round(P[name]))
+    return P
 
 
 def labels(inst, S):
@@ -74,8 +125,9 @@ def bpx(inst, p1, p2, rng):
 
 
 def run(inst, budget, seed, **params):
-    P = dict(DEFAULTS, **params)
+    P = scale_params(dict(DEFAULTS, **params), inst["n"])
     ctx = Context(inst, budget, seed)
+    ctx.stats["params_used"] = {k: v for k, v in P.items() if k not in ("scaling", "scale_bounds")}
     inst, rng, A = ctx.inst, ctx.rng, ctx.archive
     N = int(P["N"])
     pop = []

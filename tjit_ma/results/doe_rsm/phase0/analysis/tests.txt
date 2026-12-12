@@ -1,0 +1,30 @@
+Phase 0: centre vs current tuned (C08); 150 runs; paired by instance and seed index (CRN)
+
+  all sizes  pairs  75  mean centre - tuned   -0.64 pp  median   +0.00  Wilcoxon p = 0.7166
+  n = 10     pairs  15  mean centre - tuned   +0.00 pp  median   +0.00  Wilcoxon p = nan
+  n = 20     pairs  15  mean centre - tuned   -0.16 pp  median   +0.00  Wilcoxon p = 0.9863
+  n = 50     pairs  15  mean centre - tuned   +0.45 pp  median   +0.00  Wilcoxon p = 0.4775
+  n = 100    pairs  15  mean centre - tuned   -0.63 pp  median   +1.39  Wilcoxon p = 0.9321
+  n = 200    pairs  15  mean centre - tuned   -2.88 pp  median   -4.01  Wilcoxon p = 0.2769
+
+Mixed model  log(1 + RHD) ~ arm * log2(n/50) + class + (1 | instance):
+              Mixed Linear Model Regression Results
+=================================================================
+Model:                MixedLM    Dependent Variable:    logRHD   
+No. Observations:     150        Method:                REML     
+No. Groups:           15         Scale:                 0.5185   
+Min. group size:      10         Log-Likelihood:        -177.1019
+Max. group size:      10         Converged:             Yes      
+Mean group size:      10.0                                       
+-----------------------------------------------------------------
+                       Coef.  Std.Err.   z    P>|z| [0.025 0.975]
+-----------------------------------------------------------------
+Intercept               1.285    0.205  6.274 0.000  0.883  1.686
+C(thermal)[T.moderate]  0.433    0.277  1.562 0.118 -0.110  0.975
+C(thermal)[T.tight]     0.302    0.277  1.091 0.275 -0.241  0.845
+centre                 -0.037    0.118 -0.313 0.754 -0.268  0.194
+l                       0.602    0.082  7.331 0.000  0.441  0.762
+centre:l               -0.044    0.076 -0.584 0.559 -0.193  0.104
+Group Var               0.140    0.118                           
+=================================================================
+

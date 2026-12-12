@@ -1,0 +1,67 @@
+{
+ "fixed": {
+  "N": 5,
+  "L_TS": 120,
+  "Lc": 89,
+  "intensify_every": 28,
+  "p_ls": 0.1164,
+  "pc": 0.3,
+  "eps_r": 0.6,
+  "intensify_iters": 40,
+  "theta": 0.5,
+  "pm": 0.35,
+  "p_min": 0.2,
+  "immigrant_frac": 0.175,
+  "stagnation_gens": 7,
+  "ls_mode": "tabu",
+  "intensify_mode": "tabu",
+  "d_min": 0.05
+ },
+ "scaled": {
+  "N": 8,
+  "L_TS": 120,
+  "Lc": 62,
+  "intensify_every": 28,
+  "p_ls": 0.2518,
+  "pc": 0.3,
+  "eps_r": 0.6,
+  "intensify_iters": 40,
+  "theta": 0.5,
+  "pm": 0.35,
+  "p_min": 0.2,
+  "immigrant_frac": 0.175,
+  "stagnation_gens": 7,
+  "ls_mode": "tabu",
+  "intensify_mode": "tabu",
+  "d_min": 0.05,
+  "scaling": {
+   "N": -0.7306,
+   "Lc": 0.6823,
+   "p_ls": -0.1322
+  },
+  "n_ref": 50
+ },
+ "centre": {
+  "N": 6,
+  "L_TS": 55,
+  "Lc": 96,
+  "intensify_every": 15,
+  "p_ls": 0.275,
+  "pc": 0.5,
+  "eps_r": 0.45,
+  "intensify_iters": 40,
+  "theta": 0.5,
+  "pm": 0.35,
+  "p_min": 0.2,
+  "immigrant_frac": 0.175,
+  "stagnation_gens": 7,
+  "ls_mode": "tabu",
+  "intensify_mode": "tabu",
+  "d_min": 0.05
+ },
+ "blocks_in_model": [
+  "so_l",
+  "lin_l2"
+ ],
+ "note": "scaled: values at n_ref = 50 plus scaling exponents (algorithm.scale_params); factors whose exponent is not significant are size-independent at the fixed optimum"
+}

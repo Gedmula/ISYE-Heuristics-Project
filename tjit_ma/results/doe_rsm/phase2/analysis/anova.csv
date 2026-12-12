@@ -1,0 +1,7 @@
+block,terms,F,p
+linear,8,18.484504,0.0
+linear x size,8,17.671556,0.0
+quadratic,8,7.394358,0.0
+interaction,28,2.589835,9e-06
+second order x size,36,2.317377,1.4e-05
+linear x size^2,8,2.203477,0.024395

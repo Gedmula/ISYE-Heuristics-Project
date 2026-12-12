@@ -1,0 +1,5 @@
+  ok  Q = 20, m = 2, T0 = 120, T_threshold = 70
+  ok  s = p2 - 2 for every job
+  ok  d - p1 - p2 in [0, sum(p1)/20]
+  ok  no holdout instance equals a tuning instance
+  ok  every holdout instance is distinct

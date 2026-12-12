@@ -1,0 +1,134 @@
+phase2: face-centred central composite design, 8 factors, 81 rows x sizes [20, 50, 100, 200]; 4518 runs on 36 instances
+Response log(1 + RHD); instances as blocks; WLS, residual SD by size: 20: 0.689, 50: 0.543, 100: 0.525, 200: 0.331
+model R^2 (weighted) = 0.748; size blocks added: ['so_l', 'lin_l2']
+
+size blocks (added if p < alpha):
+    second order x size    F = 2.31 on 36 terms, p = 1.57e-05  added
+    linear x size^2        F = 2.20 on 8 terms, p = 2.44e-02  added
+
+ANOVA of the final surface (joint Wald F-tests):
+    linear                   8 terms  F =    18.48  p = 1.67e-27
+    linear x size            8 terms  F =    17.67  p = 3.42e-26
+    quadratic                8 terms  F =     7.39  p = 8.01e-10
+    interaction             28 terms  F =     2.59  p = 9.31e-06
+    second order x size     36 terms  F =     2.32  p = 1.43e-05
+    linear x size^2          8 terms  F =     2.20  p = 2.44e-02
+
+per factor (Holm over 8 factors): all its terms = 0 | all its size terms = 0
+    N                p = 8.63e-70 (Holm 6.90e-69)  SIGNIFICANT   size: p = 2.90e-23 (Holm 2.32e-22)  SIZE-DEPENDENT
+    Lc               p = 3.57e-52 (Holm 2.50e-51)  SIGNIFICANT   size: p = 3.51e-21 (Holm 2.46e-20)  SIZE-DEPENDENT
+    L_TS             p = 2.19e-50 (Holm 1.31e-49)  SIGNIFICANT   size: p = 7.07e-02 (Holm 2.12e-01)
+    p_ls             p = 3.07e-50 (Holm 1.54e-49)  SIGNIFICANT   size: p = 3.37e-08 (Holm 1.68e-07)  SIZE-DEPENDENT
+    eps_r            p = 1.94e-38 (Holm 7.75e-38)  SIGNIFICANT   size: p = 1.78e-12 (Holm 1.07e-11)  SIZE-DEPENDENT
+    intensify_every  p = 3.69e-29 (Holm 1.11e-28)  SIGNIFICANT   size: p = 3.64e-01 (Holm 7.27e-01)
+    pc               p = 9.24e-17 (Holm 1.85e-16)  SIGNIFICANT   size: p = 1.85e-04 (Holm 7.41e-04)  SIZE-DEPENDENT
+    stagnation_gens  p = 9.35e-02 (Holm 9.35e-02)   size: p = 9.95e-01 (Holm 9.95e-01)
+
+largest second-order terms (Holm-adjusted p < 0.05):
+    Lc x l                             -0.100 (se 0.012, Holm p 9.4e-15)
+    N x l                              +0.069 (se 0.012, Holm p 1.0e-06)
+    N x L_TS                           +0.069 (se 0.013, Holm p 6.3e-06)
+    eps_r x l                          -0.048 (se 0.012, Holm p 5.2e-03)
+    N x Lc x l                         +0.031 (se 0.008, Holm p 5.9e-03)
+    pc x l                             +0.045 (se 0.012, Holm p 1.5e-02)
+    N x p_ls x l                       +0.028 (se 0.008, Holm p 2.5e-02)
+    Lc x l^2                           +0.026 (se 0.007, Holm p 4.4e-02)
+
+lack of fit (pure error from replicated row x instance cells):
+    n = all  resid SD 0.508  pure error SD 0.442  F = 1.11 (2784.0, 1602)  p = 0.011
+    n =  20  resid SD 0.694  pure error SD 0.763  F = 0.84 (706.6, 36)  p = 0.786
+    n =  50  resid SD 0.540  pure error SD 0.591  F = 0.85 (706.6, 36)  p = 0.773
+    n = 100  resid SD 0.526  pure error SD 0.510  F = 1.20 (685.4, 765)  p = 0.006
+    n = 200  resid SD 0.328  pure error SD 0.323  F = 1.12 (685.4, 765)  p = 0.058
+
+canonical analysis of B(l) per size:
+    n =  20  saddle                 eigenvalues -0.098 .. +0.139  stationary point outside box
+    n =  50  saddle                 eigenvalues -0.047 .. +0.117
+    n = 100  saddle                 eigenvalues -0.033 .. +0.119
+    n = 200  saddle                 eigenvalues -0.047 .. +0.130
+
+instance multiplier (optimum z*(n) over n = 20..200, straight line in log2(n/50); 95 % bootstrap CI):
+    N                x_ref    7.053  b = -0.523 [-0.840, -0.253]  p = 0.000  *  (log; 11.4 at 20 jobs -> 4 at 200)  line R^2 0.91  at box edge at n = 100 102 112 124 136 150 165 182 200
+    L_TS             x_ref   40.000  b = -0.000 [-0.009, +0.725]  p = 1.000     (log; 40 at 20 jobs -> 40 at 200)  line R^2 1.00  at box edge at n = 20 22 24 27 29 32 36 39 43 47 50 52 57 63 70 77 84 93 100 102 112 124 136 150 165 182 200
+    Lc               x_ref   56.712  b = +0.690 [+0.241, +0.832]  p = 0.025  *  (log; 30.1 at 20 jobs -> 96 at 200)  line R^2 0.59  at box edge at n = 20 22 24 27 29 32 36 39 43 47 50 52 57 63 70 77 84 93 100 102 112 124 136 150 165 182 200
+    stagnation_gens  x_ref    5.527  b = -0.801 [-0.966, +0.073]  p = 0.260     (log; 11.5 at 20 jobs -> 3 at 200)  line R^2 0.59  at box edge at n = 20 22 24 27 29 32 36 39 43 47 50 52 57 63 70 77 84 93 100 102 112 124 136 150 165 182 200
+    intensify_every  x_ref   10.649  b = +0.337 [-0.028, +0.701]  p = 0.505     (log; 7.82 at 20 jobs -> 15 at 200)  line R^2 0.84  at box edge at n = 77 84 93 100 102 112 124 136 150 165 182 200
+    p_ls             x_ref    0.336  b = -0.055 [-0.187, +0.051]  p = 0.330     (lin; 0.409 at 20 jobs -> 0.225 at 200)  line R^2 0.82
+    pc               x_ref    0.644  b = -0.106 [-0.165, -0.032]  p = 0.035  *  (lin; 0.784 at 20 jobs -> 0.5 at 200)  line R^2 0.87  at box edge at n = 77 84 93 100 102 112 124 136 150 165 182 200
+    eps_r            x_ref    0.309  b = +0.118 [+0.015, +0.126]  p = 0.030  *  (lin; 0.152 at 20 jobs -> 0.45 at 200)  line R^2 0.66  at box edge at n = 20 22 24 27 29 32 36 39 43 47 50 52 57 63 70 77 84 93 100 102 112 124 136 150 165 182 200
+
+predicted RHD (%) on an average instance, and run time (s):
+    n =  20  centre: 0.96% / 22s  fixed: 1.22% / 23s  scaled: 0.34% / 22s  per_size_opt: 0.16% / 21s
+    n =  50  centre: 5.88% / 29s  fixed: 4.48% / 29s  scaled: 4.97% / 29s  per_size_opt: 4.35% / 29s
+    n = 100  centre: 14.66% / 41s  fixed: 9.14% / 40s  scaled: 9.11% / 41s  per_size_opt: 8.57% / 41s
+    n = 200  centre: 19.94% / 71s  fixed: 10.57% / 68s  scaled: 8.72% / 70s  per_size_opt: 8.43% / 71s
+
+recommendation for phase 3:
+{
+ "fixed": {
+  "N": 6,
+  "L_TS": 40,
+  "Lc": 96,
+  "stagnation_gens": 3,
+  "intensify_every": 12,
+  "p_ls": 0.2908,
+  "pc": 0.6036,
+  "eps_r": 0.45,
+  "intensify_iters": 40,
+  "theta": 0.5,
+  "pm": 0.35,
+  "p_min": 0.2,
+  "immigrant_frac": 0.175,
+  "ls_mode": "tabu",
+  "intensify_mode": "tabu",
+  "d_min": 0.05
+ },
+ "scaled": {
+  "N": 7,
+  "L_TS": 40,
+  "Lc": 57,
+  "stagnation_gens": 3,
+  "intensify_every": 12,
+  "p_ls": 0.2908,
+  "pc": 0.6436,
+  "eps_r": 0.3086,
+  "intensify_iters": 40,
+  "theta": 0.5,
+  "pm": 0.35,
+  "p_min": 0.2,
+  "immigrant_frac": 0.175,
+  "ls_mode": "tabu",
+  "intensify_mode": "tabu",
+  "d_min": 0.05,
+  "scaling": {
+   "N": -0.523,
+   "Lc": 0.6899,
+   "pc": -0.1063,
+   "eps_r": 0.1185
+  },
+  "n_ref": 50
+ },
+ "centre": {
+  "N": 8,
+  "L_TS": 18,
+  "Lc": 48,
+  "stagnation_gens": 7,
+  "intensify_every": 7,
+  "p_ls": 0.275,
+  "pc": 0.7,
+  "eps_r": 0.3,
+  "intensify_iters": 40,
+  "theta": 0.5,
+  "pm": 0.35,
+  "p_min": 0.2,
+  "immigrant_frac": 0.175,
+  "ls_mode": "tabu",
+  "intensify_mode": "tabu",
+  "d_min": 0.05
+ },
+ "blocks_in_model": [
+  "so_l",
+  "lin_l2"
+ ],
+ "note": "scaled: values at n_ref = 50 plus scaling exponents (algorithm.scale_params); factors whose exponent is not significant are size-independent at the fixed optimum"
+}

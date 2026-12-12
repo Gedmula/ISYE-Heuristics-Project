@@ -1,0 +1,78 @@
+term,block,coef,se,t,p,p_holm
+N,linear,-0.042014,0.021971,-1.912238,0.055926,1.0
+L_TS,linear,-0.023718,0.021971,-1.079526,0.280427,1.0
+Lc,linear,0.125631,0.021971,5.718005,0.0,1e-06
+intensify_every,linear,-0.01028,0.021969,-0.467936,0.639859,1.0
+p_ls,linear,-0.041052,0.021971,-1.868459,0.06178,1.0
+pc,linear,-0.019977,0.021971,-0.909239,0.363286,1.0
+eps_r,linear,0.050094,0.021971,2.279985,0.022667,1.0
+N x l,linear x size,0.091219,0.045388,2.009768,0.044531,1.0
+L_TS x l,linear x size,0.08675,0.045388,1.911301,0.056046,1.0
+Lc x l,linear x size,-0.153084,0.045388,-3.372781,0.000752,0.056406
+intensify_every x l,linear x size,-0.069997,0.045378,-1.542531,0.123033,1.0
+p_ls x l,linear x size,0.132577,0.045388,2.920974,0.003511,0.256327
+pc x l,linear x size,0.063566,0.045388,1.400497,0.161452,1.0
+eps_r x l,linear x size,-0.160728,0.045388,-3.541198,0.000403,0.03066
+N^2,quadratic,0.138045,0.096898,1.424644,0.154348,1.0
+L_TS^2,quadratic,0.096575,0.096901,0.996637,0.319008,1.0
+Lc^2,quadratic,0.126796,0.096898,1.308547,0.190772,1.0
+intensify_every^2,quadratic,0.014017,0.097134,0.144305,0.885268,1.0
+p_ls^2,quadratic,0.129112,0.096898,1.332452,0.182797,1.0
+pc^2,quadratic,-0.087725,0.096898,-0.905335,0.365349,1.0
+eps_r^2,quadratic,-0.202688,0.096898,-2.091761,0.036531,1.0
+N x L_TS,interaction,0.041706,0.018463,2.258852,0.023953,1.0
+N x Lc,interaction,0.010204,0.018463,0.552691,0.58051,1.0
+N x intensify_every,interaction,0.000694,0.018463,0.037571,0.970032,1.0
+N x p_ls,interaction,0.041035,0.018463,2.222506,0.026312,1.0
+N x pc,interaction,0.00136,0.018463,0.073661,0.941285,1.0
+N x eps_r,interaction,-0.003361,0.018463,-0.182012,0.855583,1.0
+L_TS x Lc,interaction,0.029988,0.018463,1.624177,0.104427,1.0
+L_TS x intensify_every,interaction,0.030211,0.018463,1.636332,0.101859,1.0
+L_TS x p_ls,interaction,-0.001081,0.018463,-0.058528,0.953332,1.0
+L_TS x pc,interaction,0.003184,0.018463,0.172437,0.863104,1.0
+L_TS x eps_r,interaction,0.000328,0.018463,0.017765,0.985827,1.0
+Lc x intensify_every,interaction,-0.014131,0.018463,-0.765385,0.444093,1.0
+Lc x p_ls,interaction,-0.01658,0.018463,-0.897976,0.369259,1.0
+Lc x pc,interaction,0.005391,0.018463,0.291975,0.770323,1.0
+Lc x eps_r,interaction,0.021235,0.018463,1.150121,0.250171,1.0
+intensify_every x p_ls,interaction,0.028177,0.018463,1.526181,0.127054,1.0
+intensify_every x pc,interaction,-0.004957,0.018463,-0.268511,0.788322,1.0
+intensify_every x eps_r,interaction,-0.015057,0.018463,-0.815524,0.414827,1.0
+p_ls x pc,interaction,0.008598,0.018463,0.465673,0.641478,1.0
+p_ls x eps_r,interaction,0.050132,0.018463,2.715244,0.006655,0.472482
+pc x eps_r,interaction,-0.049025,0.018463,-2.655265,0.00796,0.557195
+N^2 x l,second order x size,-0.051572,0.058781,-0.877355,0.380353,1.0
+L_TS^2 x l,second order x size,-0.084212,0.058783,-1.432603,0.152059,1.0
+Lc^2 x l,second order x size,-0.024324,0.058781,-0.413811,0.679038,1.0
+intensify_every^2 x l,second order x size,0.012719,0.058924,0.215849,0.829118,1.0
+p_ls^2 x l,second order x size,-0.065463,0.058781,-1.113671,0.265495,1.0
+pc^2 x l,second order x size,0.059174,0.058781,1.006679,0.314158,1.0
+eps_r^2 x l,second order x size,0.108933,0.058781,1.853201,0.063936,1.0
+N x L_TS x l,second order x size,0.008018,0.0112,0.715873,0.474117,1.0
+N x Lc x l,second order x size,0.011557,0.0112,1.031918,0.30218,1.0
+N x intensify_every x l,second order x size,0.005636,0.0112,0.503276,0.614801,1.0
+N x p_ls x l,second order x size,0.015747,0.0112,1.405984,0.159816,1.0
+N x pc x l,second order x size,0.007307,0.0112,0.652441,0.514159,1.0
+N x eps_r x l,second order x size,0.012792,0.0112,1.142115,0.253483,1.0
+L_TS x Lc x l,second order x size,-0.028912,0.0112,-2.581408,0.009879,0.681683
+L_TS x intensify_every x l,second order x size,-0.01518,0.0112,-1.35545,0.17536,1.0
+L_TS x p_ls x l,second order x size,0.027596,0.0112,2.463896,0.013791,0.937758
+L_TS x pc x l,second order x size,-0.00119,0.0112,-0.106213,0.915419,1.0
+L_TS x eps_r x l,second order x size,-0.008475,0.0112,-0.756708,0.449275,1.0
+Lc x intensify_every x l,second order x size,0.005751,0.0112,0.513496,0.607637,1.0
+Lc x p_ls x l,second order x size,0.013881,0.0112,1.239422,0.215271,1.0
+Lc x pc x l,second order x size,-0.002434,0.0112,-0.217286,0.827998,1.0
+Lc x eps_r x l,second order x size,0.009796,0.0112,0.874621,0.381839,1.0
+intensify_every x p_ls x l,second order x size,0.003904,0.0112,0.348597,0.727412,1.0
+intensify_every x pc x l,second order x size,0.005268,0.0112,0.470338,0.638143,1.0
+intensify_every x eps_r x l,second order x size,0.007078,0.0112,0.632028,0.527409,1.0
+p_ls x pc x l,second order x size,-0.00934,0.0112,-0.833953,0.404364,1.0
+p_ls x eps_r x l,second order x size,-0.02609,0.0112,-2.329434,0.019892,1.0
+pc x eps_r x l,second order x size,0.034418,0.0112,3.073087,0.002135,0.157961
+N x l^2,linear x size^2,0.002587,0.019567,0.132219,0.894819,1.0
+L_TS x l^2,linear x size^2,-0.053498,0.019567,-2.734166,0.006285,0.452506
+Lc x l^2,linear x size^2,0.021376,0.019567,1.09249,0.274692,1.0
+intensify_every x l^2,linear x size^2,0.030136,0.019562,1.54052,0.123523,1.0
+p_ls x l^2,linear x size^2,-0.035886,0.019567,-1.834043,0.066731,1.0
+pc x l^2,linear x size^2,-0.0081,0.019567,-0.413951,0.678935,1.0
+eps_r x l^2,linear x size^2,0.045285,0.019567,2.314405,0.020702,1.0

@@ -1,0 +1,63 @@
+{
+ "active": [
+  "N",
+  "L_TS",
+  "Lc",
+  "stagnation_gens",
+  "intensify_every",
+  "p_ls",
+  "pc",
+  "eps_r"
+ ],
+ "size_dependent": [
+  "N",
+  "L_TS",
+  "Lc",
+  "stagnation_gens",
+  "intensify_every",
+  "p_ls",
+  "pc",
+  "eps_r"
+ ],
+ "second_order": [
+  "N x Lc",
+  "pc x eps_r",
+  "stagnation_gens x p_ls",
+  "L_TS^2",
+  "intensify_every^2"
+ ],
+ "fixed_for_phase2": {
+  "intensify_iters": {
+   "coded": 1.0,
+   "why": "inactive after Holm but unadjusted p = 0.033: better end"
+  },
+  "theta": {
+   "coded": 0.0,
+   "why": "inactive (Holm): centre"
+  },
+  "pm": {
+   "coded": 0.0,
+   "why": "inactive (Holm): centre"
+  },
+  "p_min": {
+   "coded": 0.0,
+   "why": "inactive (Holm): centre"
+  },
+  "immigrant_frac": {
+   "coded": 0.0,
+   "why": "inactive (Holm): centre"
+  }
+ },
+ "time_active": [
+  "N",
+  "L_TS",
+  "Lc",
+  "intensify_iters",
+  "stagnation_gens",
+  "theta",
+  "p_ls",
+  "pm",
+  "eps_r",
+  "p_min"
+ ]
+}

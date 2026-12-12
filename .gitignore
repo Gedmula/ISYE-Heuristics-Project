@@ -1,3 +1,14 @@
 __pycache__/
 *.py[cod]
 ~$*
+
+# TJIT-MA DOE: the raw output of every run is not tracked; the polished results are
+# (tables/, figures/, selection.json, pilot_choice.json, baselines.csv, and per doe_rsm phase:
+#  analysis/ with its tables, report, figures and interactive page, design.json, lc_check.csv)
+tjit_ma/results/pilot/
+tjit_ma/results/screen/
+tjit_ma/results/confirm/
+tjit_ma/results/doe_rsm/*/runs/
+tjit_ma/results/doe_rsm/*.log
+tjit_ma/results/doe_rsm_dry/
+tjit_ma/results_quick/

@@ -1,0 +1,97 @@
+Phase 1: definitive screening design (13 factors, 29 rows) x sizes [20, 50, 100, 200]; 1638 runs on 36 instances
+Response log(1 + RHD); main effect = full-range effect (z -1 -> +1) at n = 50; size slope = its change per doubling of n.  WLS, residual SD by size: 20: 0.473, 50: 0.615, 100: 0.576, 200: 0.437
+
+factor            main@50        p size slope        p   joint p     Holm  time main
+N                  +0.290   0.0000     +0.202   0.0000  1.26e-74   0.0000     +0.044  ACTIVE size-dependent
+Lc                 -0.241   0.0000     -0.099   0.0000  5.73e-35   0.0000     -0.134  ACTIVE size-dependent
+L_TS               +0.255   0.0000     +0.071   0.0012  5.52e-31   0.0000     -0.088  ACTIVE size-dependent
+p_ls               +0.098   0.0036     +0.107   0.0000  2.08e-16   0.0000     -0.141  ACTIVE size-dependent
+eps_r              -0.003   0.9340     -0.113   0.0000  1.83e-09   0.0000     -0.079  ACTIVE size-dependent
+pc                 +0.047   0.1638     +0.075   0.0006  5.79e-07   0.0000     -0.005  ACTIVE size-dependent
+intensify_every    -0.004   0.9137     +0.072   0.0011  4.34e-04   0.0030     +0.018  ACTIVE size-dependent
+stagnation_gens    -0.041   0.2239     +0.079   0.0003  8.56e-04   0.0051     -0.049  ACTIVE size-dependent
+immigrant_frac     -0.029   0.3933     -0.024   0.2714  1.02e-01   0.5086     +0.016
+intensify_iters    -0.072   0.0331     +0.026   0.2318  1.03e-01   0.5086     -0.041
+theta              +0.034   0.3086     -0.032   0.1415  3.32e-01   0.9972     +0.023
+p_min              +0.018   0.5962     -0.012   0.5940  8.36e-01   1.0000     -0.087
+pm                 -0.012   0.7155     +0.003   0.8783  9.33e-01   1.0000     +0.020
+
+active factors (Holm, alpha 0.05): ['N', 'L_TS', 'Lc', 'stagnation_gens', 'intensify_every', 'p_ls', 'pc', 'eps_r']
+second-order terms selected (BIC, strong heredity): ['N x Lc', 'pc x eps_r', 'stagnation_gens x p_ls', 'L_TS^2', 'intensify_every^2']
+    N x Lc                       +0.168 (se 0.014, p 0.0000)
+    pc x eps_r                   +0.078 (se 0.014, p 0.0000)
+    stagnation_gens x p_ls       -0.100 (se 0.014, p 0.0000)
+    L_TS^2                       +0.159 (se 0.039, p 0.0000)
+    intensify_every^2            +0.152 (se 0.039, p 0.0001)
+final model R^2 (weighted) = 0.856
+
+lack of fit per size (final model vs pure error at the centre):
+    n =  20  resid SD 0.503  pure error SD 0.337  F = 2.23  p = 0.0243
+    n =  50  resid SD 0.593  pure error SD 0.451  F = 1.72  p = 0.0875
+    n = 100  resid SD 0.534  pure error SD 0.430  F = 1.54  p = 0.0853
+    n = 200  resid SD 0.378  pure error SD 0.300  F = 1.59  p = 0.0709
+
+recommendation for phase 2:
+{
+ "active": [
+  "N",
+  "L_TS",
+  "Lc",
+  "stagnation_gens",
+  "intensify_every",
+  "p_ls",
+  "pc",
+  "eps_r"
+ ],
+ "size_dependent": [
+  "N",
+  "L_TS",
+  "Lc",
+  "stagnation_gens",
+  "intensify_every",
+  "p_ls",
+  "pc",
+  "eps_r"
+ ],
+ "second_order": [
+  "N x Lc",
+  "pc x eps_r",
+  "stagnation_gens x p_ls",
+  "L_TS^2",
+  "intensify_every^2"
+ ],
+ "fixed_for_phase2": {
+  "intensify_iters": {
+   "coded": 1.0,
+   "why": "inactive after Holm but unadjusted p = 0.033: better end"
+  },
+  "theta": {
+   "coded": 0.0,
+   "why": "inactive (Holm): centre"
+  },
+  "pm": {
+   "coded": 0.0,
+   "why": "inactive (Holm): centre"
+  },
+  "p_min": {
+   "coded": 0.0,
+   "why": "inactive (Holm): centre"
+  },
+  "immigrant_frac": {
+   "coded": 0.0,
+   "why": "inactive (Holm): centre"
+  }
+ },
+ "time_active": [
+  "N",
+  "L_TS",
+  "Lc",
+  "intensify_iters",
+  "stagnation_gens",
+  "theta",
+  "p_ls",
+  "pm",
+  "eps_r",
+  "p_min"
+ ]
+}

@@ -1,0 +1,4 @@
+n,states,reachable_min,reachable_p10,reachable_median,reachable_p90,Lc_top,exceeds,distinct_at_Lc8,distinct_at_Lc16,distinct_at_Lc24,distinct_at_Lc40,distinct_at_Lc64,distinct_at_Lc96,distinct_at_Lc150,distinct_at_Lc192
+50,76,594,607,677,795,192,False,7.2,13.4,18.7,28.9,41.5,58.4,82.8,101.4
+100,70,720,743,825,894,192,False,7.2,13.2,18.5,29.4,43.5,62.5,91.4,112.5
+200,64,749,787,914,1025,192,False,7.5,14.2,20.3,31.8,47.5,67.1,98.7,122.2

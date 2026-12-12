@@ -1,0 +1,6 @@
+n,sd_RHD,mean_RHD,phase1_DSD_rows,phase1_replicates_for_1pp,phase1_planned_replicates,phase1_MDE_full_range_pp,phase3_paired_runs_for_1pp,phase3_MDE_pp_per_size_100_pairs
+10,0.0,0.0,29,0,0,nan,0,0.0
+20,4.048745,3.50692,29,20,9,1.483018,303,1.739782
+50,2.16892,2.659708,29,6,9,0.794455,76,0.866671
+100,10.594052,13.811113,29,136,18,2.74393,1964,4.431408
+200,8.493716,15.385028,29,88,18,2.199929,592,2.43303

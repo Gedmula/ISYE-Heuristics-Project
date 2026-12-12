@@ -1,0 +1,161 @@
+[
+ {
+  "arm": "tuned",
+  "coded": null,
+  "params": {
+   "N": 20,
+   "L_TS": 30,
+   "p_ls": 0.5,
+   "Lc": 16,
+   "ls_mode": "tabu",
+   "intensify_mode": "tabu"
+  },
+  "seeds": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "sizes": null,
+  "replicates": null
+ },
+ {
+  "arm": "p2_scaled",
+  "coded": null,
+  "params": {
+   "N": 7.053344,
+   "L_TS": 40,
+   "Lc": 56.712453,
+   "stagnation_gens": 3,
+   "intensify_every": 12,
+   "p_ls": 0.2908,
+   "pc": 0.643568,
+   "eps_r": 0.308642,
+   "intensify_iters": 40,
+   "theta": 0.5,
+   "pm": 0.35,
+   "p_min": 0.2,
+   "immigrant_frac": 0.175,
+   "ls_mode": "tabu",
+   "intensify_mode": "tabu",
+   "d_min": 0.05,
+   "scaling": {
+    "N": -0.523,
+    "Lc": 0.6899,
+    "pc": -0.1063,
+    "eps_r": 0.1185
+   },
+   "n_ref": 50,
+   "scale_bounds": {
+    "N": [
+     3,
+     16
+    ],
+    "Lc": [
+     24,
+     192
+    ],
+    "pc": [
+     0.3,
+     0.9
+    ],
+    "eps_r": [
+     0.15,
+     0.6
+    ]
+   }
+  },
+  "seeds": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "sizes": null,
+  "replicates": null
+ },
+ {
+  "arm": "p2b_fixed",
+  "coded": null,
+  "params": {
+   "N": 5,
+   "L_TS": 120,
+   "Lc": 89,
+   "intensify_every": 28,
+   "p_ls": 0.1164,
+   "pc": 0.3,
+   "eps_r": 0.6,
+   "intensify_iters": 40,
+   "theta": 0.5,
+   "pm": 0.35,
+   "p_min": 0.2,
+   "immigrant_frac": 0.175,
+   "stagnation_gens": 7,
+   "ls_mode": "tabu",
+   "intensify_mode": "tabu",
+   "d_min": 0.05
+  },
+  "seeds": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "sizes": null,
+  "replicates": null
+ },
+ {
+  "arm": "p2b_scaled",
+  "coded": null,
+  "params": {
+   "N": 7.718652,
+   "L_TS": 120,
+   "Lc": 61.518912,
+   "intensify_every": 28,
+   "p_ls": 0.25177,
+   "pc": 0.3,
+   "eps_r": 0.6,
+   "intensify_iters": 40,
+   "theta": 0.5,
+   "pm": 0.35,
+   "p_min": 0.2,
+   "immigrant_frac": 0.175,
+   "stagnation_gens": 7,
+   "ls_mode": "tabu",
+   "intensify_mode": "tabu",
+   "d_min": 0.05,
+   "scaling": {
+    "N": -0.7306,
+    "Lc": 0.6823,
+    "p_ls": -0.1322
+   },
+   "n_ref": 50,
+   "scale_bounds": {
+    "N": [
+     3,
+     16
+    ],
+    "Lc": [
+     24,
+     192
+    ],
+    "p_ls": [
+     0.05,
+     0.5
+    ]
+   }
+  },
+  "seeds": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "sizes": null,
+  "replicates": null
+ }
+]
