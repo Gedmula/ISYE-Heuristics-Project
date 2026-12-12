@@ -1,6 +1,4 @@
 # Dependencies for the whole repository (tjit_ma = TJIT-MA, tjit_abac = TJIT-ABAC).
-# Install with:  python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
-# Tested with Python 3.10.
 
 numpy>=1.24          # both algorithms
 scipy>=1.10          # DOE / RSM analysis
