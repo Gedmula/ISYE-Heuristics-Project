@@ -14,7 +14,8 @@ PARAMS = dict()                # empty = the DEFAULTS of tjitma/algorithm.py: th
 # A parameter set here overrides its default and is not size-scaled, e.g. dict(N=20) or dict(ls_mode="descent").
 # switches (§6.2): ls_mode="tabu"|"descent"|"none", intensify_mode="tabu"|"descent"|"off"
 USE_TUNED = True               # use the DOE's selected configuration (results/selection.json) when available
-FIGURES = False                # per-run figures (Gantt charts, fronts); off for the 10-seed batch
+FIGURES = True                 # per instance, for its best seed only: fronts, convergence, search history, benchmark,
+#                              and the solution figures (Gantt, thermal, batches) of the min-C_max, knee, min-T_max plans
 BENCHMARK = True              # compare with the benchmark results in Data/ (official instances only)
 DISCRETE_TIME = False          # True: discrete time, every cooling window W_j rounded down to whole time units, so
 #                              all start and finish times are whole numbers (use another TAG, e.g. "iise_discrete")

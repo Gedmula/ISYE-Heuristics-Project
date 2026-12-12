@@ -163,6 +163,8 @@ def load_results(quick, stage=None):
     for p in sorted(glob.glob(pat)):
         with open(p) as f:
             r = json.load(f)
+        if not (isinstance(r, dict) and "spec" in r):     # not a run of this DOE (e.g. results/doe_rsm/<phase>/design.json)
+            continue
         r["spec"]["instance_path"] = local_path(r["spec"]["instance_path"])
         out.append(r)
     return out

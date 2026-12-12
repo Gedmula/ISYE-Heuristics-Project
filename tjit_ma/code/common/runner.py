@@ -1,27 +1,37 @@
-"""Shared driver for single algorithm runs (used by tjitma/run.py).
+"""Shared driver for single algorithm runs (used by tjitma/run.py; replot.py redraws with the same code).
 
-For every instance x seed it writes to <out>/<Class>/<n>Jobs/<instance>_s<seed>/ (Class = Loose,
-Moderate or Tight, from the instance name or its meta data; folders of the old flat layout
-<out>/<instance>_s<seed>/ are moved there when a run starts):
-    result.json, front.csv
+Layout: one folder per instance, <out>/<Class>/<n>Jobs/<instance>/ (Class = Loose, Moderate or Tight, from the
+instance name or its meta data), holding its seeds together and the outputs of its best seed only:
+    seeds/seed<k>.json           the raw result of each seed (front, plans, trace, history, settings)
+    seeds.csv                    one row per seed: front size, best C_max / T_max, hypervolume, RHD, time;
+                                 "best" marks the seed whose outputs are below
+    front.csv                    the best seed's Pareto front
     figures/front.png            final front vs initial STBC front and dispatching rules
     figures/convergence.png      archive hypervolume vs evaluations
     figures/front_evolution.png  archive front at successive checkpoints
     figures/search_history.png   population snapshots and front growth
-    solutions/<min_Cmax|knee|min_Tmax>_{gantt,thermal,batches}.png and _assignment.csv
     figures/benchmark.png        (official instances) front and weighted read-out vs the benchmark results
-and a summary.csv over all runs in <out>, plus <out>/benchmark/ (tables and figures comparing all runs
-with the established benchmark results in Data/; see common/benchmark.py).
+    solutions/<min_Cmax|knee|min_Tmax>_{gantt,thermal,batches}.png and _assignment.csv
+and over all instances in <out>: summary.csv (one row per instance x seed), best_seeds.csv (one row per
+instance) and benchmark/ (all runs vs the established benchmark results in Data/; see common/benchmark.py).
 
-A run counts as done when its result.json exists (written last).  overwrite=False keeps done runs and
-runs only the others; overwrite=True runs everything again and replaces them.  summary.csv and the
-benchmark comparison always cover every run in <out> made with the current algorithm settings."""
+Best seed of an instance: the largest hypervolume, measured in one box for all its seeds (ideal and nadir of
+the union of their final fronts, the nadir also over their initial fronts), i.e. the smallest RHD against the
+best front any seed found; runs with an infeasible plan only if no seed is feasible; ties go to the lower seed.
+The best seed is known only when every seed has finished, so the instance outputs are written after the runs.
+
+A run counts as done when its seeds/seed<k>.json exists (written last).  overwrite=False keeps done runs and
+runs only the others; overwrite=True runs everything again and replaces them.  summary.csv and the benchmark
+comparison always cover every run in <out> made with the current algorithm settings.  Run folders of the
+earlier layouts (<out>/<instance>_s<seed>/ and <out>/<Class>/<n>Jobs/<instance>_s<seed>/) are moved into this
+one when a run starts: their result.json becomes seeds/seed<k>.json, their per-seed figures are removed."""
 import csv
 import glob
 import json
 import os
 import re
 import shutil
+import stat
 import time
 from concurrent.futures import as_completed
 
@@ -87,32 +97,66 @@ def subdir(name, path=None):
     return ""
 
 
-def run_dir(out_root, name, seed, path=None):
-    return os.path.join(out_root, subdir(name, path), f"{name}_s{seed}")
+def instance_dir(out_root, name, path=None):
+    return os.path.join(out_root, subdir(name, path), name)
 
 
-def migrate_flat(out_root):
-    """Move run folders of the old flat layout (<out>/<instance>_s<seed>) into <out>/<Class>/<n>Jobs/.
-    Returns the number moved; a folder whose target already exists is left where it is."""
-    moved = 0
-    for d in sorted(glob.glob(os.path.join(out_root, "*_s[0-9]*"))):
+def seed_file(out_root, name, seed, path=None):
+    return os.path.join(instance_dir(out_root, name, path), "seeds", f"seed{seed}.json")
+
+
+def migrate_layout(out_root):
+    """Move run folders of the earlier layouts (<out>/<instance>_s<seed>/ and <out>/<Class>/<n>Jobs/
+    <instance>_s<seed>/) into <out>/<Class>/<n>Jobs/<instance>/seeds/seed<seed>.json.  Only result.json is
+    kept: the per-seed front.csv, figures/ and solutions/ are removed (the instance outputs are drawn for the
+    best seed).  Returns the number moved; a folder whose target already exists, or whose instance class is
+    unknown, is left where it is."""
+    moved, left = 0, []
+    for res in sorted(glob.glob(os.path.join(out_root, "**", "*_s[0-9]*", "result.json"), recursive=True)):
+        d = os.path.dirname(res)
         m = re.match(r"^(.+)_s(\d+)$", os.path.basename(d))
-        if not (m and os.path.isdir(d)):
+        if not m or not subdir(m.group(1)):
             continue
-        sub = subdir(m.group(1))
-        dest = os.path.join(out_root, sub, os.path.basename(d))
-        if not sub or os.path.exists(dest):
+        dest = seed_file(out_root, m.group(1), int(m.group(2)))
+        if os.path.exists(dest):
             continue
         os.makedirs(os.path.dirname(dest), exist_ok=True)
-        shutil.move(d, dest)
+        shutil.move(res, dest)
         moved += 1
+    # the old run folders whose result now lives in seeds/: remove them (front.csv, figures/, solutions/)
+    for d in sorted(glob.glob(os.path.join(out_root, "**", "*_s[0-9]*"), recursive=True)):
+        m = re.match(r"^(.+)_s(\d+)$", os.path.basename(d))
+        if (m and os.path.isdir(d) and not os.path.exists(os.path.join(d, "result.json")) and subdir(m.group(1))
+                and os.path.exists(seed_file(out_root, m.group(1), int(m.group(2))))):
+            if not _remove_tree(d):
+                left.append(d)
+    if left:
+        print(f"note: {len(left)} emptied old run folder(s) could not be removed now (in use?); they are removed "
+              f"on the next run or replot, e.g. {left[0]}")
     return moved
 
 
+def _remove_tree(d, tries=4):
+    """shutil.rmtree that also removes read-only files and folders (Windows refuses to delete them: the attribute
+    is cleared first), with a few retries for a folder that stays locked for a moment (file watchers, indexing)."""
+    def clear_and_retry(func, path, _exc):
+        os.chmod(path, stat.S_IWRITE)
+        func(path)
+    for k in range(tries):
+        try:
+            shutil.rmtree(d, onexc=clear_and_retry)
+        except OSError:
+            pass
+        if not os.path.exists(d):
+            return True
+        time.sleep(0.2 * (k + 1))
+    return False
+
+
 def read_runs(out_root):
-    """{(instance, seed): result dict} of every finished run folder below ``out_root``."""
+    """{(instance, seed): result dict} of every finished run below ``out_root``."""
     out = {}
-    for p in glob.glob(os.path.join(out_root, "**", "result.json"), recursive=True):
+    for p in glob.glob(os.path.join(out_root, "**", "seeds", "seed*.json"), recursive=True):
         try:
             with open(p) as f:
                 r = json.load(f)
@@ -166,64 +210,169 @@ def plans_feasible(res):
     return all(plan_feasible(inst, plan) for plan in res["plans"])
 
 
-def run_single(alg, run_fn, history_plot, path, budget, seed, params, out_root, figures=True, ref=None,
-               discrete=False):
-    """One instance x seed run: search, result files and figures; returns a one-line message.
-    ``ref`` = the benchmark results of this instance (or None).  result.json is written last, so
-    its existence means the run is complete.  Self-contained so it can run in a worker process."""
+def run_single(alg, run_fn, path, budget, seed, params, out_root, discrete=False):
+    """One instance x seed run: search and its raw result seeds/seed<k>.json (written last, so its existence
+    means the run is complete); returns a one-line message.  Self-contained so it can run in a worker process.
+    The figures and tables are drawn per instance, for its best seed, once all its seeds are done."""
     inst = prepare(load(path, discrete))
-    color = plots.COLORS[alg]
     t0 = time.perf_counter()
     ctx = run_fn(inst, budget, seed, **params)
     secs = time.perf_counter() - t0
-    folder = run_dir(out_root, inst["name"], seed, path)
-    os.makedirs(folder, exist_ok=True)
+    out = seed_file(out_root, inst["name"], seed, path)
+    os.makedirs(os.path.dirname(out), exist_ok=True)
     front = ctx.archive.front()
     init = ctx.stats.get("init_front", [])
     hist = dict(ctx.history)
     if "traj" in hist and len(hist["traj"]) > 5000:
         step = len(hist["traj"]) // 5000 + 1
         hist["traj"] = hist["traj"][::step]
-    res = dict(alg=alg, instance=inst["name"], fingerprint=inst["fingerprint"], seed=seed, budget=budget,
-               params=params, discrete=discrete, evals=ctx.evals, seconds=round(secs, 3), front=front, init_front=init,
+    res = dict(alg=alg, instance=inst["name"], instance_path=os.path.abspath(path), fingerprint=inst["fingerprint"],
+               seed=seed, budget=budget, params=params, discrete=discrete, evals=ctx.evals, seconds=round(secs, 3),
+               front=front, init_front=init,
                all_plans_feasible=all(plan_feasible(inst, e[2]) for e in ctx.archive.entries),
                stats={k: v for k, v in ctx.stats.items() if k != "init_front"},
                history=hist, trace=ctx.trace,
                plans=[[list(map(list, b)) for b in e[2]] for e in ctx.archive.entries])
-    with open(os.path.join(folder, "front.csv"), "w", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["C_max", "T_max"])
-        w.writerows(front)
     row = summary_row(res)
     msg = (f"  {inst['name']:18s} seed {seed}: front {len(front):2d} points, best C_max "
            f"{row['best_Cmax']:.1f} (start {row['init_best_Cmax']}), best T_max {row['best_Tmax']:.1f} "
-           f"(start {row['init_best_Tmax']}), {secs:.1f}s  -> {folder}")
-    if figures:
-        fig_dir = os.path.join(folder, "figures")
-        reps = {}
-        from common.schedule import representatives
-        for lab, e in representatives(ctx.archive.entries).items():
-            reps[lab.replace("_", " ")] = e[0]
-        plots.plot_front(os.path.join(fig_dir, "front.png"),
-                         {"init": (init, plots.COLORS["init"], "initial front (STBC)"),
-                          alg: (front, color, f"{plots.NAMES[alg]} final front")},
-                         f"{inst['name']}: Pareto front ({plots.NAMES[alg]}, seed {seed})",
-                         rules=baselines(inst), highlight=reps)
-        plots.plot_convergence(os.path.join(fig_dir, "convergence.png"),
-                               {alg: (ctx.trace, color, plots.NAMES[alg])}, [init],
-                               f"{inst['name']}: convergence")
-        plots.plot_front_evolution(os.path.join(fig_dir, "front_evolution.png"), ctx.trace, init,
-                                   f"{inst['name']}: front evolution", color)
-        history_plot(os.path.join(fig_dir, "search_history.png"), ctx.history, front,
-                     f"{inst['name']}: {plots.NAMES[alg]} search history")
-        plots.solution_figures(os.path.join(folder, "solutions"), inst, ctx.archive.entries)
-        if bm.status(ref) == "compared":
-            bm.plot_run(os.path.join(fig_dir, "benchmark.png"), inst["name"], alg, ref, front)
-    tmp = os.path.join(folder, "result.json.tmp")
+           f"(start {row['init_best_Tmax']}), {secs:.1f}s")
+    tmp = out + ".tmp"
     with open(tmp, "w") as f:
         json.dump(res, f)
-    os.replace(tmp, os.path.join(folder, "result.json"))        # complete: mark the run as done
+    os.replace(tmp, out)                                         # complete: mark the run as done
     return msg
+
+
+# ============================================================================ per instance: the best seed
+def rank_seeds(results):
+    """results {seed: result} of one instance -> (best seed, one row per seed).  Every seed is measured in one
+    box: ideal and nadir of the union of the final fronts, the nadir also over the initial fronts; RHD is the
+    hypervolume deficit against the best front of all seeds (union)."""
+    ref = nondominated([tuple(p) for r in results.values() for p in r["front"]])
+    box = ref + nondominated([tuple(p) for r in results.values() for p in r["init_front"]])
+    ideal = (min(p[0] for p in ref), min(p[1] for p in ref))
+    nadir = (max(p[0] for p in box), max(p[1] for p in box))
+    hv_ref = hypervolume(ref, ideal, nadir)
+    rows = []
+    for s in sorted(results):
+        r = results[s]
+        hv = hypervolume([tuple(p) for p in r["front"]], ideal, nadir)
+        rows.append(dict(seed=s, feasible=r.get("all_plans_feasible"), front_size=len(r["front"]),
+                         best_Cmax=min(c for c, _ in r["front"]), best_Tmax=min(t for _, t in r["front"]),
+                         HV=hv, RHD=100 * (hv_ref - hv) / hv_ref if hv_ref > 0 else 0.0,
+                         seconds=round(r["seconds"], 2)))
+    ok = [x for x in rows if x["feasible"] is not False] or rows
+    best = min(ok, key=lambda x: (x["RHD"], x["seed"]))["seed"]
+    for x in rows:
+        x["best"] = "best" if x["seed"] == best else ""
+    return best, rows
+
+
+def instance_path(res):
+    p = res.get("instance_path")
+    if p and os.path.exists(p):
+        return p
+    found = glob.glob(os.path.join(INSTANCES, "*", res["instance"] + ".json"))
+    if not found:
+        raise FileNotFoundError(f"instance file of {res['instance']} not found under {INSTANCES}")
+    return found[0]
+
+
+def draw_best(folder, res, alg, history_plot, ref=None, n_seeds=None):
+    """figures/ and solutions/ of one instance, from the stored result of its best seed (any earlier figures of
+    the instance are removed first, so nothing of another seed is left).  A discrete-time run is drawn with its
+    windows rounded down, as it was run."""
+    from common.evaluator import sweep
+    from common.schedule import representatives
+    inst = prepare(load(instance_path(res), res.get("discrete", False)))
+    for sub in ("figures", "solutions"):
+        shutil.rmtree(os.path.join(folder, sub), ignore_errors=True)
+    fig_dir = os.path.join(folder, "figures")
+    color, name = plots.COLORS[alg], plots.NAMES[alg]
+    tag = f"seed {res['seed']}" + (f", best of {n_seeds}" if n_seeds else "")
+    dt = ", discrete time" if res.get("discrete") else ""
+    pts = lambda f: [tuple(p) for p in f]                      # JSON stores points as lists
+    front, init = pts(res["front"]), pts(res["init_front"])
+    trace = [(e, x, pts(f)) for e, x, f in res["trace"]]
+    tup = lambda plan: tuple(tuple(tuple(x) for x in b) for b in plan)
+    entries = [[tuple(sweep(inst, tup(plan)).f), None, tup(plan)] for plan in res["plans"]]
+    reps = {lab.replace("_", " "): e[0] for lab, e in representatives(entries).items()}
+    plots.plot_front(os.path.join(fig_dir, "front.png"),
+                     {"init": (init, plots.COLORS["init"], "initial front (STBC)"),
+                      alg: (front, color, f"{name} final front")},
+                     f"{inst['name']}: Pareto front ({name}, {tag}{dt})", rules=baselines(inst), highlight=reps)
+    plots.plot_convergence(os.path.join(fig_dir, "convergence.png"), {alg: (trace, color, name)}, [init],
+                           f"{inst['name']}: convergence ({tag}{dt})")
+    plots.plot_front_evolution(os.path.join(fig_dir, "front_evolution.png"), trace, init,
+                               f"{inst['name']}: front evolution ({tag}{dt})", color)
+    history_plot(os.path.join(fig_dir, "search_history.png"), res["history"], front,
+                 f"{inst['name']}: {name} search history ({tag}{dt})")
+    plots.solution_figures(os.path.join(folder, "solutions"), inst, entries)
+    if bm.status(ref) == "compared":
+        bm.plot_run(os.path.join(fig_dir, "benchmark.png"), inst["name"], alg, ref, front)
+
+
+def report_instance(folder, results, alg, history_plot, ref=None, figures=True):
+    """Instance outputs for its best seed: seeds.csv, front.csv and (figures=True) figures/ and solutions/.
+    Returns the best_seeds.csv row of the instance.  Module-level, so it can run in a worker process."""
+    best, rows = rank_seeds(results)
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, "seeds.csv"), "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows({k: (round(v, 6) if isinstance(v, float) else v) for k, v in r.items()} for r in rows)
+    res = results[best]
+    with open(os.path.join(folder, "front.csv"), "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["C_max", "T_max"])
+        w.writerows(sorted(tuple(p) for p in res["front"]))
+    if figures:
+        draw_best(folder, res, alg, history_plot, ref, len(results))
+    b = next(r for r in rows if r["seed"] == best)
+    return dict(instance=res["instance"], seeds=len(rows), best_seed=best, front_size=b["front_size"],
+                best_Cmax=b["best_Cmax"], best_Tmax=b["best_Tmax"], RHD_vs_all_seeds=round(b["RHD"], 4),
+                mean_RHD_all_seeds=round(sum(r["RHD"] for r in rows) / len(rows), 4))
+
+
+def report_instances(out_root, alg, history_plot, runs, bench=None, figures=True, workers=None, names=None,
+                     log=print):
+    """report_instance for every instance in ``runs`` ({(instance, seed): result}), or only those in ``names``,
+    in parallel; then <out>/best_seeds.csv over every instance of ``runs``."""
+    by_inst = {}
+    for (g, s), r in runs.items():
+        by_inst.setdefault(g, {})[s] = r
+    todo = sorted(by_inst if names is None else set(names) & set(by_inst), key=bm.natural)
+    bench = bench or {}
+    rows = {}
+    if todo:
+        log(f"best-seed tables{' and figures' if figures else ''} of {len(todo)} instance(s)")
+        args = [(instance_dir(out_root, g, instance_path(next(iter(by_inst[g].values())))), by_inst[g], alg,
+                 history_plot, bench.get(g), figures) for g in todo]
+        n = max(1, min(resolve(workers), len(args)))
+        if n == 1:
+            for a, g in zip(args, todo):
+                rows[g] = report_instance(*a)
+        else:
+            with pool(n) as ex:
+                futs = {ex.submit(report_instance, *a): g for a, g in zip(args, todo)}
+                for k, f in enumerate(as_completed(futs), 1):
+                    rows[futs[f]] = f.result()
+                    if k % 25 == 0 or k == len(futs):
+                        log(f"  {k}/{len(futs)}")
+    for g in by_inst:                                  # best_seeds.csv covers every instance, drawn now or before
+        if g not in rows:
+            best, rr = rank_seeds(by_inst[g])
+            b = next(r for r in rr if r["seed"] == best)
+            rows[g] = dict(instance=g, seeds=len(rr), best_seed=best, front_size=b["front_size"],
+                           best_Cmax=b["best_Cmax"], best_Tmax=b["best_Tmax"], RHD_vs_all_seeds=round(b["RHD"], 4),
+                           mean_RHD_all_seeds=round(sum(r["RHD"] for r in rr) / len(rr), 4))
+    if rows:
+        out = [rows[g] for g in sorted(rows, key=bm.natural)]
+        with open(os.path.join(out_root, "best_seeds.csv"), "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(out[0]))
+            w.writeheader()
+            w.writerows(out)
 
 
 def run_and_report(alg, run_fn, history_plot, inst_paths, budget, seeds, params, out_root, figures=True,
@@ -236,9 +385,9 @@ def run_and_report(alg, run_fn, history_plot, inst_paths, budget, seeds, params,
     overwrite=True: every run is made again and replaces its old result.
     benchmark=True also compares the results with the benchmark workbooks in Data/."""
     os.makedirs(out_root, exist_ok=True)
-    moved = migrate_flat(out_root)
+    moved = migrate_layout(out_root)
     if moved:
-        print(f"moved {moved} run folder(s) of the old flat layout into <Class>/<n>Jobs subfolders of {out_root}")
+        print(f"moved {moved} run(s) of the earlier layout into <Class>/<n>Jobs/<instance>/seeds/ of {out_root}")
     jobs = [(path, seed) for path in expand(inst_paths) for seed in seeds]
     have = read_runs(out_root)
     done = [j for j in jobs if (name_of(j[0]), j[1]) in have]
@@ -262,21 +411,19 @@ def run_and_report(alg, run_fn, history_plot, inst_paths, budget, seeds, params,
         todo = [j for j in jobs if j not in done]
     # largest instances first so the pool does not end with a few big runs on otherwise idle cores
     todo.sort(key=lambda j: -os.path.getsize(j[0]))
-    workers = max(1, min(resolve(workers), len(todo)))
+    n_run = max(1, min(resolve(workers), len(todo)))
     kept = 0 if overwrite else len(done)
     print(f"{len(jobs)} requested run(s): {len(todo)} to run"
           + (f", {kept} already done and kept (OVERWRITE = True runs them again)" if kept else "")
-          + (f", {workers} worker(s)" if todo else ""))
+          + (f", {n_run} worker(s)" if todo else ""))
     bench = bm.load() if benchmark else {}
-    ref_of = lambda path: bench.get(name_of(path))
-    if todo and workers == 1:
+    if todo and n_run == 1:
         for path, seed in todo:
-            print(run_single(alg, run_fn, history_plot, path, budget, seed, params, out_root, figures,
-                             ref_of(path), discrete), flush=True)
+            print(run_single(alg, run_fn, path, budget, seed, params, out_root, discrete), flush=True)
     elif todo:
-        with pool(workers) as ex:
-            futs = [ex.submit(run_single, alg, run_fn, history_plot, path, budget, seed, params, out_root,
-                              figures, ref_of(path), discrete) for path, seed in todo]
+        with pool(n_run) as ex:
+            futs = [ex.submit(run_single, alg, run_fn, path, budget, seed, params, out_root, discrete)
+                    for path, seed in todo]
             for f in as_completed(futs):
                 print(f.result(), flush=True)
     # summary and benchmark comparison over every run in the folder made with the current settings
@@ -291,12 +438,12 @@ def run_and_report(alg, run_fn, history_plot, inst_paths, budget, seeds, params,
             w = csv.DictWriter(f, fieldnames=list(summary[0]))
             w.writeheader()
             w.writerows(summary)
+    # instance outputs (best seed): instances with a seed run now, and those whose outputs are missing
+    ran = {name_of(p) for p, _ in todo}
+    need = {g for g, _ in mine if g in ran or not os.path.exists(
+        os.path.join(instance_dir(out_root, g), "figures" if figures else "seeds.csv"))}
+    report_instances(out_root, alg, history_plot, mine, bench, figures, workers, names=need)
     if benchmark and mine:
-        if figures:                                    # per-run figure for results made without the benchmark
-            for (g, seed), r in mine.items():
-                fig = os.path.join(run_dir(out_root, g, seed), "figures", "benchmark.png")
-                if bm.status(bench.get(g)) == "compared" and not os.path.exists(fig):
-                    bm.plot_run(fig, g, alg, bench[g], r["front"])
         bm.summarize(out_root, alg, bench, {k: dict(front=r["front"], init=r["init_front"], feasible=plans_feasible(r),
                                                    seconds=r["seconds"])
                                             for k, r in mine.items()}, figures)

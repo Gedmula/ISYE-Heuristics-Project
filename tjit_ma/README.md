@@ -201,7 +201,7 @@ The values come from a response-surface design of experiments with instance-size
 
 ## 6. Results
 
-*These results were produced with the earlier tuned setting ($N$ = 20, $L_{TS}$ = 30, $p_{ls}$ = 0.5, $L_c$ = 16, other values as in `LEGACY_DEFAULTS`), not with the size-scaled setting of §5; they have not been re-run.*
+*The numbers below were produced with the earlier tuned setting ($N$ = 20, $L_{TS}$ = 30, $p_{ls}$ = 0.5, $L_c$ = 16, other values as in `LEGACY_DEFAULTS`). The runs in `runs/tjitma/iise/` have since been re-run with the size-scaled setting of §5; the numbers here have not been updated to them yet.*
 
 TJIT-MA was run 10 times (seeds 1–10, 200k evaluations each, DOE-tuned parameters) on all 147 official instances, 1,470 runs in total. Every plan of every run was verified feasible. The benchmark PSO results in `Data/` allow a comparison on 105 instances (1,050 runs): the benchmark has no 200-job results (30 instances), and on 12 Tight instances (all ten 100-job ones and two 50-job ones) none of its runs ended feasible.
 
@@ -230,5 +230,5 @@ Project1/
     milp/                 exact Pareto fronts for small instances (HiGHS)
   instances/              calibration/ (G1-G6), holdout_provisional/, iise/ (official set, from Data/)
   results/                DOE results (tables, figures, selection.json)
-  runs/                   algorithm runs: runs/<alg>/<TAG>/<Class>/<n>Jobs/<instance>_s<seed>/
+  runs/                   algorithm runs: runs/<alg>/<TAG>/<Class>/<n>Jobs/<instance>/ (seeds/ + best-seed outputs)
 ```

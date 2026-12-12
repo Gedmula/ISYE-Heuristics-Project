@@ -56,13 +56,16 @@ There are no command-line options: edit the algorithm's `config.py` (`INSTANCES`
 
 * **Parameters:** if the DOE has been run and `USE_TUNED = True`, `run.py` uses the configuration the DOE selection rule chose for that algorithm (`results/selection.json`, `best_per_alg`); otherwise it uses `PARAMS`.
 * **Parallel runs:** instance x seed runs are spread over `WORKERS` processes (`None` = all logical processors).
-* **Existing results (`OVERWRITE`, `TAG`):** results go to `runs/<alg>/<TAG>/`; with `TAG = None` every invocation starts a new date-time folder. With a fixed `TAG`, runs that already have a `result.json` there (same instance and seed) are handled by `OVERWRITE`: `False` keeps them and runs only the other instances (so you can add instances in batches), `True` runs them again and replaces them. `result.json` is written last, so a run that crashed halfway is simply run again. With `OVERWRITE = False`, an existing result made with a different budget, parameters or instance data stops the run before anything is touched (use another `TAG` or `OVERWRITE = True`). `summary.csv` and the `benchmark/` tables always cover every run in the folder made with the current settings, so batches accumulate; with nothing left to run, the script just rebuilds them.
-* **Folder layout:** runs are organised by instance class and size: `runs/<alg>/<TAG>/<Class>/<n>Jobs/<instance>_s<seed>/`, e.g. `runs/tjitma/iise/Tight/50Jobs/50Jobs_Instance3_Tight_s1/`. Class (Loose, Moderate, Tight) and size come from the instance name, or from the instance file's meta data for generated instances (G1, H_n10_tight, ...). `summary.csv` and `benchmark/` stay at the top of `<TAG>/`. Folders of the old flat layout (`<TAG>/<instance>_s<seed>/`) are moved into this layout automatically when a run starts in that folder.
-* **Output:** each run folder contains:
+* **Existing results (`OVERWRITE`, `TAG`):** results go to `runs/<alg>/<TAG>/`; with `TAG = None` every invocation starts a new date-time folder. With a fixed `TAG`, runs that already have a result there (`seeds/seed<k>.json`, same instance and seed) are handled by `OVERWRITE`: `False` keeps them and runs only the other instances (so you can add instances in batches), `True` runs them again and replaces them. The seed file is written last, so a run that crashed halfway is simply run again. With `OVERWRITE = False`, an existing result made with a different budget, parameters or instance data stops the run before anything is touched (use another `TAG` or `OVERWRITE = True`). `summary.csv` and the `benchmark/` tables always cover every run in the folder made with the current settings, so batches accumulate; with nothing left to run, the script just rebuilds them.
+* **Folder layout:** one folder per instance, organised by instance class and size: `runs/<alg>/<TAG>/<Class>/<n>Jobs/<instance>/`, e.g. `runs/tjitma/iise/Tight/50Jobs/50Jobs_Instance3_Tight/`. All seeds of the instance are kept together in its `seeds/` subfolder. Class (Loose, Moderate, Tight) and size come from the instance name, or from the instance file's meta data for generated instances (G1, H_n10_tight, ...). `summary.csv`, `best_seeds.csv` and `benchmark/` stay at the top of `<TAG>/`. Run folders of the earlier layouts (`<instance>_s<seed>/`) are moved into this layout automatically when a run or `replot.py` starts in that folder.
+* **Best seed:** the tables and figures of an instance are drawn for its best seed only, once all its seeds are done: the seed with the largest hypervolume, measured in one box for all its seeds (equivalently, the smallest hypervolume deficit against the best front any seed found); ties go to the lower seed. `replot.py` redraws them from the stored results.
+* **Output:** each instance folder contains:
 
 | File | Content |
 |---|---|
-| `result.json`, `front.csv` | final front, statistics, search history, trace, plans |
+| `seeds/seed<k>.json` | each seed's result: final front, statistics, search history, trace, plans, settings |
+| `seeds.csv` | one row per seed: front size, best $C_{\max}$ / $T_{\max}$, hypervolume, RHD against the best front of all seeds, time; `best` marks the seed drawn below |
+| `front.csv` | the best seed's Pareto front |
 | `figures/front.png` | final Pareto front vs the initial STBC front and the dispatching rules; the extremes and the knee are labelled |
 | `figures/convergence.png` | archive hypervolume vs evaluations |
 | `figures/front_evolution.png` | the archive front at successive checkpoints |
@@ -73,6 +76,7 @@ There are no command-line options: edit the algorithm's `config.py` (`INSTANCES`
 | `solutions/*_assignment.csv` | job → machine, batch, $S_1$, $C_1$, wait, entry temperature, batch start, completion, tardiness |
 | `figures/benchmark.png` | official instances: our front against the benchmark's points and best front, and the improvement of the weighted objective per weight |
 | `summary.csv` | one row per instance and seed (in `runs/<alg>/<TAG>/`) |
+| `best_seeds.csv` | one row per instance: its best seed, that seed's front size, best $C_{\max}$ / $T_{\max}$ and RHD, and the mean RHD of all seeds (in `runs/<alg>/<TAG>/`) |
 
 ## Running the DOE (§10)
 
